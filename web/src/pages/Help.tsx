@@ -47,6 +47,11 @@ export default function Help() {
 
         <div role="tabpanel">{forHosts ? <HostHelp /> : <FixerHelp />}</div>
 
+        <h2>Printing</h2>
+        <p>
+          Printing is a fallback, for when a phone or the Wi-Fi isn't working. A host can print a job sheet for any item, from <strong>Print sheet</strong> on Host check in or <strong>Print</strong> on Repairs. The sheet has the item's details, space to write the repair by hand, and a QR code. Scanning the code opens that item in the app for a few hours, without signing in. Anything written on paper needs typing into the app afterwards.
+        </p>
+
         <h2>Questions</h2>
         <p>Ask the host on the day.</p>
       </main>
@@ -101,7 +106,7 @@ function FixerHelp() {
           Sign in and choose your name. If you didn't say you were coming, press <strong>I'm here today</strong>.
         </li>
         <li>
-          The <strong>Repairs</strong> tab shows the items the host has assigned to you, with their queue numbers from the whiteboard.
+          The <strong>Repairs</strong> tab shows the items the host has assigned to you. You can tell items apart by the queue number from the whiteboard, the item and the customer's first name, or the reference: the last 5 digits of the ticket number in the customer's confirmation email (for example #85680). Search finds any of these.
           <Shot src={onlyMineUrl} alt="Repairs with Only mine ticked, showing one item assigned to this fixer" />
         </li>
         <li>
@@ -109,7 +114,7 @@ function FixerHelp() {
           <Shot src={takeItUrl} alt="Repairs with Only mine unticked, showing new items with Take it buttons" />
         </li>
         <li>
-          Open the item. Once you start, set the <strong>Status</strong> to In Progress. You can correct the item details and the issue if they're wrong.
+          Open the item. Taking it, or the host assigning it to you, moves it to In Progress, so you don't need to change the Status yet. You can correct the item details and the issue if they're wrong.
           <Shot src={itemStartedUrl} alt="An item's page, with the item details and the Repair section showing Status In Progress" />
         </li>
         <li>
