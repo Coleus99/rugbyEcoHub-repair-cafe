@@ -54,6 +54,9 @@ export default function TicketList() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const navigate = useNavigate();
   const [notice, setNotice] = useState("");
+  // The item just checked in, when it was only one, so the notice can offer
+  // its fixer dropdown without going to Repairs.
+  const [justCheckedIn, setJustCheckedIn] = useState("");
   const [checkingIn, setCheckingIn] = useState("");
   const [onlyMine, setOnlyMine] = useState(rememberedMine);
   const me = useMe();
@@ -165,6 +168,7 @@ export default function TicketList() {
   // with its queue number, which the notice repeats for the whiteboard.
   const checkInTickets = async (list: Ticket[]) => {
     setNotice("");
+    setJustCheckedIn("");
     const numbers: string[] = [];
     let problem = "";
     try {
@@ -181,8 +185,14 @@ export default function TicketList() {
       setSelected(new Set());
       const done = numbers.length === 0 ? "" : numbers.length === 1 ? `Checked in as number ${numbers[0]}. Write it on the board.` : `Checked in: ${numbers.join(", ")}. Write them on the board.`;
       setNotice([done, problem].filter(Boolean).join(" "));
+      if (list.length === 1 && numbers.length === 1) setJustCheckedIn(list[0].id);
     }
   };
+  const dismissNotice = () => {
+    setNotice("");
+    setJustCheckedIn("");
+  };
+  const assignNow = tickets?.find((t) => t.id === justCheckedIn);
   // Searching Done covers every day in the last 90, not just the session.
   const done = meta && doneView(matches(tabTickets.done), matches(tabTickets.finishedFollowUps), meta.stages, { sessionDay: completed.session?.date, allDays: filtering, onlyFailed });
   // While searching, every tab shows how many results it has.
@@ -225,7 +235,7 @@ export default function TicketList() {
       </div>
 
       <div className="tabs" role="tablist" aria-label="Which repairs">
-        <TabButton current={tab} value="toPrint" onSelect={chooseTab} label="Check in" total={tickets && tabTickets.toPrint.length} matches={filtering ? toPrint.length : undefined} />
+        <TabButton current={tab} value="toPrint" onSelect={chooseTab} label="Host check in" total={tickets && tabTickets.toPrint.length} matches={filtering ? toPrint.length : undefined} />
         <TabButton current={tab} value="repairs" onSelect={chooseTab} label="Repairs" total={tickets && tabTickets.repairs.length} matches={filtering || showMine ? repairs.length : undefined} />
         <TabButton current={tab} value="done" onSelect={chooseTab} label="Done" total={doneTotal} matches={filtering && done && completed.tickets ? done.items.length : undefined} alert={failedSyncs ? `${failedSyncs} ${failedSyncs === 1 ? "error" : "errors"}` : undefined} />
       </div>
@@ -233,16 +243,25 @@ export default function TicketList() {
       {error && <p role="alert" className="error">{error}</p>}
       {!error && !tickets && <p>Loading…</p>}
       {notice && (
-        <p role="status" className="notice">
-          {notice}{" "}
-          <button type="button" className="link" onClick={() => setNotice("")}>
-            Dismiss
-          </button>
-        </p>
+        <div role="status" className="notice">
+          <p>
+            {notice}{" "}
+            <button type="button" className="link" onClick={dismissNotice}>
+              Dismiss
+            </button>
+          </p>
+          {/* One item checked in: give it a fixer here, or later on Repairs. */}
+          {assignNow && meta && (
+            <div className="notice-assign">
+              <span>Fixer</span>
+              <AssignFixer ticket={assignNow} meta={meta} onSaved={replaceTicket} />
+            </div>
+          )}
+        </div>
       )}
 
       {meta && tickets && tab === "toPrint" && (
-        <div role="tabpanel" aria-label="Check in">
+        <div role="tabpanel" aria-label="Host check in">
           <p className="muted">Check people in when they arrive. Each gets the next number for the whiteboard and moves to Repairs. Printing a job sheet is optional. Anything left under Today at the end of the session is a no-show.</p>
           {toPrint.length === 0 && <p>{filtering ? "No bookings to check in match." : "Nobody waiting to check in."}</p>}
           {toPrint.length > 0 && (
@@ -274,7 +293,7 @@ export default function TicketList() {
             </label>
             {!me && <span className="muted">Choose your name at the top to see your items and take new ones.</span>}
           </div>
-          {repairs.length === 0 && <p>{showMine ? "Nothing assigned to you. Untick Only mine to take an item." : filtering ? "No checked-in repairs match." : "No repairs checked in yet. People checked in on the Check in tab show up here."}</p>}
+          {repairs.length === 0 && <p>{showMine ? "Nothing assigned to you. Untick Only mine to take an item." : filtering ? "No checked-in repairs match." : "No repairs checked in yet. People checked in on the Host check in tab show up here."}</p>}
           <StageGroups stages={meta.stages.filter((s) => s.open)} tickets={repairs} meta={meta} onAssign={replaceTicket} today={today} me={me} />
         </div>
       )}

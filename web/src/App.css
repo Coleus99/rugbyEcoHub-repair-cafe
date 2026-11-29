@@ -812,6 +812,24 @@ button.primary {
   border-radius: 8px;
   background: var(--group-repair);
   font-weight: 600;
+
+  p {
+    margin: 0;
+  }
+}
+
+/* Fixer dropdown under "Checked in as number 21". */
+.notice-assign {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  font-weight: 400;
+
+  select {
+    min-width: 12rem;
+  }
 }
 
 button.link {

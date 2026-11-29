@@ -109,7 +109,7 @@ export default function TicketPrint() {
   };
 
   const { printError, checkedIn } = state;
-  const error = idList.trim() ? state.error : "No job sheets chosen. Go back and tick some on Check in.";
+  const error = idList.trim() ? state.error : "No job sheets chosen. Go back and tick some on Host check in.";
   if (error) return <p role="alert" className="error">{error}</p>;
   if (!meta || !sheets) return <p>Loading…</p>;
 

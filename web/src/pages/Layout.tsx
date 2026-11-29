@@ -15,6 +15,7 @@ export default function Layout() {
   const { user } = useAuth();
   const meta = useMeta(!!user);
   const me = useMe();
+  const isHost = !!meta && fixersOf(meta).some((f) => f.value === me && f.host);
   // Asked once per visit: straight after signing in, or if this device
   // doesn't know who's using it. Skipping doesn't ask again until the
   // next visit.
@@ -35,7 +36,8 @@ export default function Layout() {
         <Link to="/">
           <img src={logoUrl} className="logo" alt="Repair Cafe logo" />
         </Link>
-        <Link to="/help" target="_blank" className="help-link">
+        {/* Hosts get the host help first. */}
+        <Link to={isHost ? "/help?for=host" : "/help"} target="_blank" className="help-link">
           Help
         </Link>
         {user ? (

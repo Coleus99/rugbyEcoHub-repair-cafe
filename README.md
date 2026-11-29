@@ -322,7 +322,7 @@ Search also finds an item by its queue number ("7" or "No.7").
 
 On the ticket page, Status and Fixer are the first row of the Repair group, so a fixer picking an item up sets both together, and the outcome sits right above the repair write-up.
 
-A ticket moved past New counts as checked in even if nobody pressed Check in, so fixers can't lose it. The list opens on **Check in** for a host and **Repairs** for everyone else. A host is someone whose role on the session's Restarters event is Host (role 3). A tab picked by hand is kept for the rest of the visit (session storage), so opening a ticket and coming back stays on it. Only mine starts ticked, and unticking it is remembered on the device.
+A ticket moved past New counts as checked in even if nobody pressed Check in, so fixers can't lose it. The list opens on **Host check in** for a host and **Repairs** for everyone else. A host is someone whose role on the session's Restarters event is Host (role 3). A tab picked by hand is kept for the rest of the visit (session storage), so opening a ticket and coming back stays on it. Only mine starts ticked, and unticking it is remembered on the device.
 
 Fixers all use the shared password and don't need a Restarters account. The app reads three lists from Restarters with the host token: the volunteers confirmed for today's session (or the next one), with their role on it, from `GET /api/events/{id}/volunteers`, and the group's members with an account, from `GET /api/v2/groups/{id}/volunteers`. Only names, Restarters user ids and the host role are kept, not emails. These are merged with HubSpot's Fixer options, each person once, using the HubSpot name where one matches.
 

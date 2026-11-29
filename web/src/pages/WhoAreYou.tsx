@@ -74,7 +74,7 @@ export default function WhoAreYou({ meta, me, onClose }: { meta: Meta | undefine
 
       {choice && session && person?.signedUp && (
         <p className="who-status" role="status">
-          You're down as {person.host ? "hosting" : "coming"} {when}.{person.host && " The list opens on Check in for you."}
+          You're down as {person.host ? "hosting" : "coming"} {when}.{person.host && " The list opens on Host check in for you."}
         </p>
       )}
 
