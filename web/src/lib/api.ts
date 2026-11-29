@@ -8,15 +8,19 @@ export type Ticket = { id: string; firstName: string | null; properties: Propert
 export type SyncResult =
   | { status: "Synced"; deviceId: number; eventId: number }
   | { status: "Error"; error: string }
-  | { status: "Skipped" };
+  | { status: "Skipped" }
+  // Practice (dev) site: checked but not sent.
+  | { status: "Practice"; note: string };
 // restartersStatus is set for stages that sync: Fixed, Repairable or End of life.
 export type Stage = { id: string; label: string; open: boolean; restartersStatus: string | null };
 export type Option = { label: string; value: string };
 // The latest repair session (Restarters event) up to today.
 export type Session = { id: number; date: string; start: string; title: string };
 // signedUp: confirmed on Restarters for today's (or the next) session.
-export type Fixer = Option & { signedUp: boolean };
-export type Meta = { stages: Stage[]; options: Record<string, Option[]>; fixers?: Fixer[] };
+// host: hosting that session on Restarters.
+export type Fixer = Option & { signedUp: boolean; host?: boolean };
+// practice: the dev site, which never sends anything to Restarters.
+export type Meta = { stages: Stage[]; options: Record<string, Option[]>; fixers?: Fixer[]; practice?: boolean; nextSession?: Session | null };
 
 // Everyone who can be picked as a fixer. Older servers only send options.
 // The server sorts meta.fixers. The fallback (an older server) is sorted here.

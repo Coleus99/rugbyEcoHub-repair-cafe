@@ -12,7 +12,12 @@ import {
   type PropertyOption,
   type Ticket,
 } from "./hubspot";
-import {londonDate, londonMidnight, type Restarters} from "./restarters";
+import {
+  londonDate,
+  londonMidnight,
+  type Restarters,
+  type Volunteer,
+} from "./restarters";
 import {upcomingSessions, type UpcomingSession} from "./sessions";
 import {
   keyAllows,
@@ -101,8 +106,11 @@ export type Meta = {
 };
 
 // Someone who can be picked as the fixer. signedUp: confirmed on
-// Restarters for the current or next session.
-export type Fixer = {value: string; label: string; signedUp: boolean};
+// Restarters for the current or next session. host: hosting that session
+// on Restarters, so the app opens on Check in for them. Only set when true.
+export type Fixer = {
+  value: string; label: string; signedUp: boolean; host?: boolean;
+};
 
 // "Martin B" in HubSpot and "Martin Bryant" on Restarters are the same
 // person: same first name, and the HubSpot surname (or initial) starts the
@@ -120,17 +128,20 @@ export const sameFixer = (option: string, fullName: string) => {
 // so past tickets still match, then the other HubSpot options. Each group
 // is in alphabetical order.
 export const mergeFixers = (
-  signedUp: string[], options: PropertyOption[],
+  signedUp: (string | Volunteer)[], options: PropertyOption[],
 ): Fixer[] => {
   const used = new Set<string>();
-  const first = signedUp.map((name) => {
+  const first = signedUp.map((v): Fixer => {
+    const {name, host} = typeof v === "string" ? {name: v, host: false} : v;
+    const role = host ? {host: true} : {};
     const option = options.find((o) =>
       !used.has(o.value) && sameFixer(o.label, name));
     if (option) {
       used.add(option.value);
-      return {value: option.value, label: option.label, signedUp: true};
+      const {value, label} = option;
+      return {value, label, signedUp: true, ...role};
     }
-    return {value: name, label: name, signedUp: true};
+    return {value: name, label: name, signedUp: true, ...role};
   });
   const rest = options.filter((o) => !used.has(o.value) &&
     !first.some((f) => f.value === o.value));
@@ -241,15 +252,17 @@ export const createApp = (deps: AppDeps) => {
   });
 
   // Volunteers signed up on Restarters for today's session, or the next
-  // one if there's none today. Cached for 10 minutes. If Restarters can't
-  // be reached, nobody is marked as signed up and the HubSpot list is used.
+  // one if there's none today, and that session, so the app can link to
+  // its RSVP page. Cached for 10 minutes. If Restarters can't be reached,
+  // nobody is marked as signed up and the HubSpot list is used.
   // fresh skips the cache, for the list's Refresh button.
-  let signUpCache: {value: string[]; expires: number} | undefined;
-  const signedUp = async (fresh = false): Promise<string[]> => {
+  type SignUps = {volunteers: Volunteer[]; session: Session | null};
+  let signUpCache: {value: SignUps; expires: number} | undefined;
+  const signUps = async (fresh = false): Promise<SignUps> => {
     if (!fresh && signUpCache && signUpCache.expires > Date.now()) {
       return signUpCache.value;
     }
-    let value: string[] = [];
+    const value: SignUps = {volunteers: [], session: null};
     try {
       const today = londonDate(deps.now?.() ?? new Date());
       const end = new Date(`${today}T12:00:00Z`);
@@ -259,14 +272,21 @@ export const createApp = (deps: AppDeps) => {
         deps.syncConfig().groupId, today, end.toISOString().slice(0, 10));
       const next = [...events]
         .sort((a, b) => Date.parse(a.start) - Date.parse(b.start))[0];
-      if (next) value = await restarters.eventVolunteers(next.id);
+      if (next) {
+        value.session = {
+          id: next.id, start: next.start, title: next.title,
+          date: londonDate(new Date(next.start)),
+        };
+        value.volunteers = await restarters.eventVolunteers(next.id);
+      }
     } catch (err) {
       console.warn("Couldn't read Restarters sign-ups", err);
-      return [];
+      return {volunteers: [], session: null};
     }
     signUpCache = {value, expires: Date.now() + 10 * 60 * 1000};
     return value;
   };
+  const signedUp = async () => (await signUps()).volunteers;
   const getFixers = async () => mergeFixers(
     await signedUp(), (await getMeta()).options.repair_fixer ?? [],
   );
@@ -275,11 +295,18 @@ export const createApp = (deps: AppDeps) => {
   // copies, so a late sign-up shows as soon as someone presses Refresh.
   app.get("/api/meta", async (req, res) => {
     const fresh = req.query.fresh === "1";
-    const [meta, names] = await Promise.all([
-      getMeta(fresh), signedUp(fresh),
+    const [meta, {volunteers, session}] = await Promise.all([
+      getMeta(fresh), signUps(fresh),
     ]);
-    const fixers = mergeFixers(names, meta.options.repair_fixer ?? []);
-    res.json({...meta, fixers});
+    const fixers = mergeFixers(volunteers, meta.options.repair_fixer ?? []);
+    res.json({
+      ...meta,
+      fixers,
+      // The session fixers sign up for: today's, or the next one.
+      nextSession: session,
+      // The dev site, which never sends anything to Restarters.
+      practice: !!deps.syncConfig().practice,
+    });
   });
 
   // Sessions a Needs follow-up item can be rebooked for: the group's

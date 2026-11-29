@@ -249,6 +249,7 @@ function TicketForm({ initial, meta, sessions }: { initial: Ticket; meta: Meta; 
 function syncMessage(sync: SyncResult): string {
   if (sync.status === "Synced") return `On Restarters (device ${sync.deviceId})`;
   if (sync.status === "Error") return `Restarters sync error: ${sync.error}`;
+  if (sync.status === "Practice") return sync.note;
   return "";
 }
 
@@ -268,7 +269,7 @@ function SavedSummary({ ticket, meta, sync, guest, onEdit }: { ticket: Ticket; m
     ["Barrier to repair", label("repair_barrier")],
     ["Notes", p.repair_notes],
   ];
-  const restarters = sync.status === "Synced" ? `Saved on Restarters (device ${sync.deviceId}).` : sync.status === "Error" ? `Not on Restarters yet: ${sync.error}` : stage?.restartersStatus ? "" : "Not sent to Restarters at this status.";
+  const restarters = sync.status === "Synced" ? `Saved on Restarters (device ${sync.deviceId}).` : sync.status === "Error" ? `Not on Restarters yet: ${sync.error}` : sync.status === "Practice" ? sync.note : stage?.restartersStatus ? "" : "Not sent to Restarters at this status.";
 
   return (
     <section className="saved-summary" aria-live="polite">
@@ -346,8 +347,9 @@ function RestartersPanel({ ticket, meta, onChange, disabled, canRemove }: { tick
         {p.restarters_sync_status === "Synced" && `Synced as device ${deviceId} on event ${p.restarters_event_id}.`}
         {p.restarters_sync_status === "Error" && <span className="error">Sync error: {p.restarters_sync_error}</span>}
         {!p.restarters_sync_status && "Not yet synced."}
-        {p.restarters_sync_status === "Not synced" && "Removed from Restarters. Resync to add it again."}
-        {p.restarters_sync_status !== "Synced" && syncing.length > 0 && <span className="muted"> Saving with status {quotedList(syncing)} sends it to Restarters.</span>}
+        {/* On the practice site, Not synced carries a note saying why. */}
+        {p.restarters_sync_status === "Not synced" && (p.restarters_sync_error || "Removed from Restarters. Resync to add it again.")}
+        {p.restarters_sync_status !== "Synced" && syncing.length > 0 && <span className="muted"> Saving with status {quotedList(syncing)} sends it to Restarters{meta.practice && " on the live site"}.</span>}
       </p>
       <div className="actions">
         <button type="button" onClick={resync} disabled={busy || disabled}>

@@ -141,7 +141,7 @@ Do these in order. Steps 1 to 5 are in HubSpot and Firebase, not code.
 3. **Live pipeline.** Set up the stages to match the sandbox (New, In Progress, Needs follow-up, Repaired, Can't repair, Won't repair, No show), with Repaired, Can't repair, Won't repair and No show marked **Closed**. Point both booking forms (online and in-person) at it.
 4. **Firebase prod project.** Upgrade `repair-cafe-prod` to Blaze with a budget alert. Give its default compute service account the Cloud Build role (see [Local development](#local-development), as for dev). Turn on Email/Password sign-in and add the user `repaircaferugby@gmail.com`.
 5. **Secrets:** `firebase functions:secrets:set HUBSPOT_TOKEN --project prod`, then the same for `RESTARTERS_TOKEN`. `QR_SIGNING_KEY` is created by `npm run deploy:prod` the first time.
-6. **Config.** Create `functions/.env.repair-cafe-prod` with `HUBSPOT_PIPELINE_ID`, `RESTARTERS_STAGE_STATUS` and `ALLOWED_EMAILS` using the live stage ids. Leave out `RESTARTERS_EVENT_ID` so items go on the real session. The live ids can be read with Bruno's pipeline request once the live key is in `api/.env`.
+6. **Config.** Create `functions/.env.repair-cafe-prod` with `HUBSPOT_PIPELINE_ID`, `RESTARTERS_STAGE_STATUS` and `ALLOWED_EMAILS` using the live stage ids. Leave out `RESTARTERS_EVENT_ID` so items go on the real session, and keep `RESTARTERS_PRACTICE=false`. The live ids can be read with Bruno's pipeline request once the live key is in `api/.env`.
 7. **Deploy:** `npm run deploy:prod`.
 8. **Custom domain.** In the prod project, Hosting → Add custom domain → `repair.rugbyecohub.org`, then add the DNS records it gives at whoever manages rugbyecohub.org. Check the domain is listed under Authentication → Settings → Authorized domains. Job sheet QR codes use the address the page was opened on, so print from the new domain once it's live.
 9. **Check:** sign in at `repair.rugbyecohub.org`, open a real ticket, print it, scan the QR code on a phone, then sync one item and check it appears on that session's Restarters event.
@@ -186,6 +186,7 @@ npm --prefix web run dev
 
 | `npm --prefix functions run test:restarters` | Creates, updates and deletes one device on the test event. **Live Restarters**, so run it rarely. | `RESTARTERS_TOKEN` |
 | `npm --prefix functions run seed:sandbox` | Not a test. Submits 10 example bookings through the real booking form and moves some along. Skips ones that exist. | Sandbox token |
+| `npm --prefix functions run seed:demo` | Not a test. Practice tickets for sharing the dev site: see [Practice site](#practice-site-for-volunteers). Shows what it would do. Add `-- --apply` to do it. | Sandbox token, `RESTARTERS_TOKEN` (read only) |
 
 The sandbox and emulator tests use ticket `448850507989`. If it's deleted, set `TEST_TICKET_ID`. Only `test:restarters` calls Restarters. The sandbox test's first-name check needs the HubSpot key to have `crm.objects.contacts.read`.
 
@@ -321,9 +322,19 @@ Search also finds an item by its queue number ("7" or "No.7").
 
 On the ticket page, Status and Fixer are the first row of the Repair group, so a fixer picking an item up sets both together, and the outcome sits right above the repair write-up.
 
-A ticket moved past New counts as checked in even if nobody pressed Check in, so fixers can't lose it. Each device remembers its last tab and Only mine in browser storage, so the reception laptop opens on Check in and the fixers' phones on Repairs.
+A ticket moved past New counts as checked in even if nobody pressed Check in, so fixers can't lose it. The list opens on **Check in** for a host and **Repairs** for everyone else. A host is someone whose role on the session's Restarters event is Host (role 3). A tab picked by hand is kept for the rest of the visit (session storage), so opening a ticket and coming back stays on it. Only mine starts ticked, and unticking it is remembered on the device.
 
-Fixers all use the shared password. **I am** lists the volunteers confirmed on Restarters for today's session (or the next one if there's none today), from `GET /api/events/{id}/volunteers` with the host token, then the HubSpot Fixer options. Ask fixers to sign up for each session on Restarters so they're listed. Only names are read from Restarters, not emails.
+Fixers all use the shared password. **I am** lists the volunteers confirmed on Restarters for today's session (or the next one if there's none today), from `GET /api/events/{id}/volunteers` with the host token, then the HubSpot Fixer options. Only names and the host role are read from Restarters, not emails.
+
+Straight after signing in, and on any visit where the device doesn't know who's using it, a **Who's using this phone?** box asks for a name. It links to the group invite and to the next session's RSVP page (`/party/join/{event id}`, from the session `/api/meta` returns), and explains that confirming there puts you at the top of the list. The full dropdown below it is a stopgap, to be removed once everyone confirms on Restarters. Skip doesn't ask again until the next visit.
+
+**Help** in the header opens `/help`, a public page explaining the process for fixers. Its wording is a placeholder.
+
+### Practice site for volunteers
+
+The dev site (`repair-cafe-dev`, HubSpot sandbox) can be shared with volunteers to try the app. `RESTARTERS_PRACTICE=true` in `functions/.env.repair-cafe-dev` makes Restarters read only: sign-ups and sessions are still read, so people see their own names, but nothing is created, changed or deleted there. Saving a finished repair still checks it the way a real sync would (category, item type and so on), then marks it Not synced with "Practice site: not sent to Restarters". The app shows a yellow Practice site banner.
+
+To set up practice items, run `npm --prefix functions run seed:demo` to check what it will do, then again with `-- --apply`. It gives each volunteer confirmed on Restarters for the last or next session an item In Progress, adds three checked-in items with nobody assigned (for Take it) and four bookings for the next session waiting on Check in. It refuses to run unless the HubSpot key is for the sandbox portal. Run it again after more people sign up: existing items are skipped. There's no reset button, because one person resetting would pull items from under everyone else trying it at the same time. To start again, delete the practice tickets in the sandbox and re-run.
 
 The booking confirmation email doesn't include the reference. Suggested wording for the email in HubSpot: "When you arrive, please go to reception, where we'll give you a number for the queue."
 

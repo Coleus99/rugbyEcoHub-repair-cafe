@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { checkIn, fixersOf, getCompletedTickets, getMeta, getTickets, updateTicket, type Meta, type Session, type Stage, type Ticket } from "../lib/api";
 import { doneView, ukDay } from "../lib/done";
 import { formatDate } from "../lib/format";
-import { assignChanges, awaitingCheckIn, byQueue, isFollowUp, isPrinted, isReturning, printGroups, queueLabel, rememberedTab, rememberTab, todaysNumber, type ListTab } from "../lib/listTab";
+import { assignChanges, awaitingCheckIn, byQueue, isFollowUp, isPrinted, isReturning, printGroups, queueLabel, defaultTab, rememberedTab, rememberTab, todaysNumber, type ListTab } from "../lib/listTab";
 import { useMe } from "../lib/deviceFixer";
 import FixerOptions from "./FixerOptions";
 import { categoriesInUse, matchesSearch, shortRef } from "../lib/search";
@@ -14,13 +14,14 @@ import { bookingLabel, labelFor } from "../lib/ticketForm";
 type State = { meta?: Meta; tickets?: Ticket[]; failedSyncs?: number; error?: string; loadedFor?: number };
 type Completed = { tickets?: Ticket[]; days?: number; session?: Session | null; error?: string; loadedFor?: number };
 
-// "Only mine" on Repairs, remembered on this device.
+// "Only mine" on Repairs, remembered on this device. On unless the fixer
+// has unticked it, since hosts assign most items.
 const MINE_KEY = "repairCafe.onlyMine";
 const rememberedMine = () => {
   try {
-    return localStorage.getItem(MINE_KEY) === "1";
+    return localStorage.getItem(MINE_KEY) !== "0";
   } catch {
-    return false;
+    return true;
   }
 };
 
@@ -42,7 +43,9 @@ const rememberedMine = () => {
 export default function TicketList() {
   const [state, setState] = useState<State>({});
   const [reloads, setReloads] = useState(0);
-  const [tab, setTab] = useState<ListTab>(rememberedTab);
+  // The tab picked by hand, and who picked it. Unpicked, or picked by
+  // someone else on this device, it's the default for whoever "I am" is.
+  const [picked, setPicked] = useState<{ tab: ListTab; me: string } | null>(null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [completed, setCompleted] = useState<Completed>({});
@@ -54,6 +57,8 @@ export default function TicketList() {
   const [checkingIn, setCheckingIn] = useState("");
   const [onlyMine, setOnlyMine] = useState(rememberedMine);
   const me = useMe();
+  const isHost = !!state.meta && fixersOf(state.meta).some((f) => f.value === me && f.host);
+  const tab: ListTab = (picked?.me === me ? picked.tab : null) ?? rememberedTab(me) ?? defaultTab(isHost);
   const today = ukDay(new Date().toISOString());
 
   useEffect(() => {
@@ -90,8 +95,8 @@ export default function TicketList() {
   // Swap in a ticket saved from the list (assigning a fixer).
   const replaceTicket = (saved: Ticket) => setState((s) => ({ ...s, tickets: s.tickets?.map((t) => (t.id === saved.id ? saved : t)) }));
   const chooseTab = (next: ListTab) => {
-    setTab(next);
-    rememberTab(next);
+    setPicked({ tab: next, me });
+    rememberTab(next, me);
   };
 
   const firstStage = meta?.stages[0]?.id;

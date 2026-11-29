@@ -15,7 +15,9 @@ import {
   type Pipeline,
   type Ticket,
 } from "../../src/hubspot";
-import type {Restarters} from "../../src/restarters";
+import type {Restarters, Volunteer} from "../../src/restarters";
+
+const vol = (name: string): Volunteer => ({name, host: false});
 import {fixture} from "../fixtures";
 
 const PIPELINE = fixture<Pipeline>("getRepairCafePipelineResponse.json");
@@ -58,7 +60,7 @@ const fakeRestarters = () => ({
   createDevice: vi.fn(async () => 555),
   updateDevice: vi.fn(async () => undefined),
   deleteDevice: vi.fn(async () => undefined),
-  eventVolunteers: vi.fn(async (): Promise<string[]> => []),
+  eventVolunteers: vi.fn(async (): Promise<Volunteer[]> => []),
 });
 
 let hubspot: ReturnType<typeof fakeHubSpot>;
@@ -814,6 +816,14 @@ describe("fixers from Restarters sign-ups", () => {
       ]);
   });
 
+  it("marks Restarters hosts", () => {
+    const hosts = [{name: "Alex Example", host: true}, vol("Jo New")];
+    expect(mergeFixers(hosts, OPTIONS.repair_fixer).slice(0, 2)).toEqual([
+      {value: "Alex E", label: "Alex E", signedUp: true, host: true},
+      {value: "Jo New", label: "Jo New", signedUp: true},
+    ]);
+  });
+
   it("puts each group in alphabetical order", () => {
     const options = ["Zoe P", "bob K", "Amy L"]
       .map((n) => ({label: n, value: n}));
@@ -822,17 +832,19 @@ describe("fixers from Restarters sign-ups", () => {
   });
 
   it("adds the session's sign-ups to the meta", async () => {
-    restarters.eventVolunteers.mockResolvedValue(["Sam Sample"]);
+    restarters.eventVolunteers.mockResolvedValue([vol("Sam Sample")]);
     const res = await get("/api/meta");
     expect(restarters.eventVolunteers).toHaveBeenCalledWith(19170);
+    expect(res.body.nextSession).toMatchObject({id: 19170, date: "2026-12-05"});
     expect(res.body.fixers[0])
       .toEqual({value: "Sam Sample", label: "Sam Sample", signedUp: true});
   });
 
   it("re-reads sign-ups on ?fresh=1 instead of using the cache", async () => {
-    restarters.eventVolunteers.mockResolvedValue(["Sam Sample"]);
+    restarters.eventVolunteers.mockResolvedValue([vol("Sam Sample")]);
     await get("/api/meta");
-    restarters.eventVolunteers.mockResolvedValue(["Sam Sample", "Jo New"]);
+    restarters.eventVolunteers.mockResolvedValue(
+      [vol("Sam Sample"), vol("Jo New")]);
 
     const cached = await get("/api/meta");
     expect(cached.body.fixers.map((f: {label: string}) => f.label))
@@ -844,6 +856,10 @@ describe("fixers from Restarters sign-ups", () => {
     expect(hubspot.getPipeline).toHaveBeenCalledTimes(2);
   });
 
+  it("says whether this is the practice site", async () => {
+    expect((await get("/api/meta")).body.practice).toBe(false);
+  });
+
   it("falls back to the HubSpot list if Restarters fails", async () => {
     restarters.eventVolunteers.mockRejectedValue(new Error("down"));
     const res = await get("/api/meta");
@@ -853,7 +869,7 @@ describe("fixers from Restarters sign-ups", () => {
   });
 
   it("adds a signed-up volunteer to HubSpot's list before saving", async () => {
-    restarters.eventVolunteers.mockResolvedValue(["Sam Sample"]);
+    restarters.eventVolunteers.mockResolvedValue([vol("Sam Sample")]);
     const res = await patch(`/api/tickets/${TICKET.id}`,
       {properties: {repair_fixer: "Sam Sample"}});
     expect(res.status).toBe(200);

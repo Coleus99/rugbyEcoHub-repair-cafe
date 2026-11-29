@@ -5,7 +5,7 @@ import {getAuth} from "firebase-admin/auth";
 import {EMULATOR_TEST_EMAIL, isAllowed, parseEmails} from "./access";
 import {createApp} from "./app";
 import {createHubSpot} from "./hubspot";
-import {createRestarters} from "./restarters";
+import {createRestarters, readOnlyRestarters} from "./restarters";
 import {parseStageStatus} from "./sync";
 
 initializeApp();
@@ -29,17 +29,27 @@ const ALLOWED_EMAILS = defineString("ALLOWED_EMAILS", {
 const RESTARTERS_EVENT_ID = defineString("RESTARTERS_EVENT_ID", {
   default: "",
 });
+// "true" on the practice (dev) site: Restarters is read only, so sign-ups
+// still show but repairs are never sent. Must be "false" in prod.
+const RESTARTERS_PRACTICE = defineString("RESTARTERS_PRACTICE", {
+  default: "false",
+});
+const practice = () => RESTARTERS_PRACTICE.value() === "true";
 
 // Under the emulator, FIREBASE_AUTH_EMULATOR_HOST is set automatically,
 // so verifyIdToken checks emulator tokens without extra code.
 const app = createApp({
   hubspot: () => createHubSpot(HUBSPOT_TOKEN.value()),
   pipelineId: () => HUBSPOT_PIPELINE_ID.value(),
-  restarters: () => createRestarters(RESTARTERS_TOKEN.value()),
+  restarters: () => {
+    const restarters = createRestarters(RESTARTERS_TOKEN.value());
+    return practice() ? readOnlyRestarters(restarters) : restarters;
+  },
   syncConfig: () => ({
     groupId: RESTARTERS_GROUP_ID.value(),
     stageStatus: parseStageStatus(RESTARTERS_STAGE_STATUS.value()),
     eventIdOverride: RESTARTERS_EVENT_ID.value(),
+    practice: practice(),
   }),
   ticketKeySecret: () => QR_SIGNING_KEY.value(),
   verifyToken: async (token) => {

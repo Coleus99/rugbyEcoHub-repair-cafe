@@ -7,8 +7,13 @@ const BASE = `${ROOT}/api/v2`;
 export type RepairStatus = "Fixed" | "Repairable" | "End of life";
 export type DeviceFields = Record<string, string>;
 export type RestartersEvent = {id: number; start: string; title: string};
+// Someone confirmed for an event. host: their Restarters role on the event
+// is Host (role 3). Volunteers are role 4.
+export type Volunteer = {name: string; host: boolean};
+const HOST_ROLE = 3;
 type EventVolunteer = {
   confirmed?: boolean;
+  role?: number | string | null;
   full_name?: string | null;
   volunteer?: {name?: string | null} | null;
 };
@@ -77,16 +82,21 @@ export const createRestarters = (token: string, fetchFn = fetch) => {
 
     // Names of the people who've confirmed they're volunteering at an event.
     // Signed-up users have volunteer.name. People added by name only have
-    // full_name. Only names are kept: no emails or skills.
-    eventVolunteers: async (eventId: number) => {
+    // full_name. Only names and whether they're hosting are kept: no
+    // emails or skills.
+    eventVolunteers: async (eventId: number): Promise<Volunteer[]> => {
       const data = await call<{volunteers?: EventVolunteer[]}>(
         "GET", `/api/events/${eventId}/volunteers`,
       );
-      const names = (data.volunteers ?? [])
-        .filter((v) => v.confirmed)
-        .map((v) => (v.volunteer?.name || v.full_name || "").trim())
-        .filter(Boolean);
-      return [...new Set(names)];
+      const byName = new Map<string, Volunteer>();
+      for (const v of data.volunteers ?? []) {
+        if (!v.confirmed) continue;
+        const name = (v.volunteer?.name || v.full_name || "").trim();
+        if (!name) continue;
+        const host = Number(v.role) === HOST_ROLE;
+        byName.set(name, {name, host: host || !!byName.get(name)?.host});
+      }
+      return [...byName.values()];
     },
 
     // Create needs multipart. The new id is the top-level id.
@@ -105,6 +115,22 @@ export const createRestarters = (token: string, fetchFn = fetch) => {
     deleteDevice: async (id: number) => {
       await call("DELETE", `/devices/${id}`);
     },
+  };
+};
+
+// For the practice (dev) site: reads still go to Restarters, so the fixer
+// list shows real sign-ups, but nothing is ever created, changed or
+// deleted there. Sync checks config.practice first, so these only throw if
+// something new forgets to.
+export const readOnlyRestarters = (restarters: Restarters): Restarters => {
+  const refuse = async (): Promise<never> => {
+    throw new RestartersError(403, "Practice site: Restarters is read-only.");
+  };
+  return {
+    ...restarters,
+    createDevice: refuse,
+    updateDevice: refuse,
+    deleteDevice: refuse,
   };
 };
 

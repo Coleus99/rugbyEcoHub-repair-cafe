@@ -3,16 +3,18 @@ import { comesBack } from "./ticketForm";
 import { ukDay } from "./done";
 
 // The list has three tabs. Reception works from "Check in" (stored as
-// "toPrint", so remembered tabs still work): people who have booked but
-// haven't arrived and been checked in yet. Fixers work from "Repairs":
-// everything that's been checked in. Each device remembers its
-// last tab (this browser only), so the reception laptop and the fixers'
-// tablets each open where they left off.
+// "toPrint"): people who have booked but haven't arrived and been checked
+// in yet. Fixers work from "Repairs": everything that's been checked in.
 // "Done" is for checking a session's items reached Restarters.
+// The list opens on Check in for a host (from Restarters) and Repairs for
+// everyone else. A tab picked by hand is kept for the rest of the visit
+// (this browser tab only), so going into a ticket and back stays put.
 export type ListTab = "toPrint" | "repairs" | "done";
 const TABS: ListTab[] = ["toPrint", "repairs", "done"];
 
 const KEY = "repairCafe.listTab";
+
+export const defaultTab = (host: boolean): ListTab => (host ? "toPrint" : "repairs");
 
 export const isPrinted = (ticket: Ticket) => !!ticket.properties.repair_printed_at;
 
@@ -49,18 +51,20 @@ export function byQueue(tickets: Ticket[], today: string): Ticket[] {
   return tickets.map((t, i) => ({ t, i })).sort((a, b) => num(a.t) - num(b.t) || a.i - b.i).map(({ t }) => t);
 }
 
-export function rememberedTab(): ListTab {
+// The tab picked by hand in this visit, if it was picked by the same
+// person. Choosing someone else in "I am" goes back to their default.
+export function rememberedTab(me: string): ListTab | null {
   try {
-    const saved = localStorage.getItem(KEY) as ListTab;
-    return TABS.includes(saved) ? saved : "repairs";
+    const saved = JSON.parse(sessionStorage.getItem(KEY) ?? "null") as { tab?: ListTab; me?: string } | null;
+    return saved && saved.me === me && saved.tab && TABS.includes(saved.tab) ? saved.tab : null;
   } catch {
-    return "repairs";
+    return null;
   }
 }
 
-export function rememberTab(tab: ListTab): void {
+export function rememberTab(tab: ListTab, me: string): void {
   try {
-    localStorage.setItem(KEY, tab);
+    sessionStorage.setItem(KEY, JSON.stringify({ tab, me }));
   } catch {
     // ignore
   }

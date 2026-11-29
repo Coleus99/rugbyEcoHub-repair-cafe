@@ -3,6 +3,7 @@ import {resolve} from "node:path";
 import {describe, expect, it, vi} from "vitest";
 import {
   createRestarters,
+  readOnlyRestarters,
   londonDate,
   RestartersError,
 } from "../../src/restarters";
@@ -15,17 +16,32 @@ const VOLUNTEERS = JSON.parse(readFileSync(resolve(__dirname,
   "../../../docs/restarters_api/getEventVolunteersResponse.json"), "utf8"));
 
 describe("Restarters client", () => {
-  it("lists confirmed volunteers' names only, from the older route",
+  it("lists confirmed volunteers' names and hosts, from the older route",
     async () => {
       const fetchFn = respond(200, VOLUNTEERS);
       const restarters = createRestarters("tok", fetchFn);
 
       const names = await restarters.eventVolunteers(19169);
 
-      expect(names).toEqual(["Alex Example", "Sam Sample", "Jo Walkin"]);
+      // role 3 is Host on Restarters, 4 is Restarter.
+      expect(names).toEqual([
+        {name: "Alex Example", host: true},
+        {name: "Sam Sample", host: true},
+        {name: "Jo Walkin", host: false},
+      ]);
       expect(fetchFn.mock.calls[0][0])
         .toBe("https://restarters.net/api/events/19169/volunteers?api_token=tok");
     });
+
+  it("never writes when read only (practice site)", async () => {
+    const fetchFn = respond(200, {id: 1});
+    const restarters = readOnlyRestarters(createRestarters("tok", fetchFn));
+
+    await expect(restarters.createDevice({eventid: "1"})).rejects.toThrow();
+    await expect(restarters.updateDevice(1, {})).rejects.toThrow();
+    await expect(restarters.deleteDevice(1)).rejects.toThrow();
+    expect(fetchFn).not.toHaveBeenCalled();
+  });
 
   it("creates a device with multipart and returns the top-level id",
     async () => {

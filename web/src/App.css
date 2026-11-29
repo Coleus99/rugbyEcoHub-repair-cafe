@@ -856,3 +856,89 @@ button.link {
 .ticket-card .ticket-actions .primary {
   white-space: nowrap;
 }
+
+/* Help in the header, next to the logo. */
+header a.help-link {
+  margin-right: 0;
+  padding: 0.3em 0.8em;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+/* The practice (dev) site, shared with volunteers to try things out. */
+.practice-banner {
+  margin: 0;
+  padding: 0.4rem 16px;
+  background: #fff4cc;
+  color: #5c4400;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* "Who's using this phone?" after signing in. */
+.who-dialog {
+  width: min(34rem, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+
+  &::backdrop {
+    background: rgb(0 0 0 / 0.45);
+  }
+
+  h2 {
+    margin-top: 0;
+  }
+
+  h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1rem;
+  }
+
+  ol {
+    padding-left: 1.25rem;
+  }
+
+  li + li {
+    margin-top: 0.35rem;
+  }
+
+  select {
+    width: 100%;
+    font-size: 1rem;
+    padding: 0.5em;
+  }
+
+  .actions {
+    align-items: center;
+  }
+}
+
+.who-step {
+  margin: 1rem 0;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.who-screenshot {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.who-help {
+  margin-left: auto;
+}
+
+.help-page {
+  li + li {
+    margin-top: 0.4rem;
+  }
+}
