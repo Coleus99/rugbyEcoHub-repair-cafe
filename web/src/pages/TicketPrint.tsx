@@ -4,7 +4,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { checkIn, getMeta, getTicket, getTicketKey, type Meta, type Option, type Ticket } from "../lib/api";
 import { labelFor, needsWeight } from "../lib/ticketForm";
 import { isReturning, todaysNumber } from "../lib/listTab";
-import { ukDay } from "../lib/done";
+import { todayFor } from "../lib/done";
 import { keyExpiresAt } from "../lib/ticketKey";
 import { shortRef } from "../lib/search";
 import { formatDate, formatDateTime } from "../lib/format";
@@ -146,7 +146,7 @@ export default function TicketPrint() {
       {printError && <p role="alert" className="error print-controls">{printError}</p>}
 
       {sheets.map(({ ticket, qrKey }) => (
-        <JobSheet key={ticket.id} ticket={ticket} qrKey={qrKey} meta={meta} outcomes={outcomes} queue={todaysNumber(ticket, ukDay(new Date().toISOString()))} />
+        <JobSheet key={ticket.id} ticket={ticket} qrKey={qrKey} meta={meta} outcomes={outcomes} queue={todaysNumber(ticket, todayFor(meta))} />
       ))}
     </div>
   );

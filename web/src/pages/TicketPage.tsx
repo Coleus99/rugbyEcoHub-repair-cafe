@@ -4,7 +4,7 @@ import { addAttachment, fixersOf, getAttachments, getMeta, getTicket, getUpcomin
 import { bookingLabel, changedProperties, comesBack, rebookDate, itemTypeFromCategory, labelFor, needsWeight, outcomeFields, toDraft, type Draft } from "../lib/ticketForm";
 import { shortRef } from "../lib/search";
 import { formatDate } from "../lib/format";
-import { ukDay } from "../lib/done";
+import { todayFor } from "../lib/done";
 import { rememberedFixer, rememberFixer } from "../lib/deviceFixer";
 import { useAuth } from "../lib/useAuth";
 import { isImage, MAX_BYTES, prepareUpload } from "../lib/attachments";
@@ -72,12 +72,12 @@ function TicketForm({ initial, meta, sessions }: { initial: Ticket; meta: Meta; 
   const dirty = Object.keys(changes).length > 0;
   const p = ticket.properties;
   // "7" today, or "No. 7 · Sat 21 Nov" from an earlier session.
-  const queue = queueLabel(ticket, ukDay(new Date().toISOString()));
+  const queue = queueLabel(ticket, todayFor(meta));
 
   const set = (name: string, value: string) => {
     if (name === "repair_fixer") setFixerTouched(true);
     // "More time needed" means it's coming back: book the next session.
-    const rebook: Draft = name === "repair_next_steps" && comesBack(value) ? { requested_repair_date: rebookDate(draft.requested_repair_date, sessions, ukDay(new Date().toISOString())) } : {};
+    const rebook: Draft = name === "repair_next_steps" && comesBack(value) ? { requested_repair_date: rebookDate(draft.requested_repair_date, sessions, todayFor(meta)) } : {};
     setDraft((d) => (name === "repair_fixer" ? { ...d, [name]: value } : withFixer({ ...d, [name]: value, ...rebook })));
     setStatus({ kind: "idle" });
   };

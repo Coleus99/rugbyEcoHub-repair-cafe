@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { checkIn, fixersOf, getCompletedTickets, getMeta, getTickets, updateTicket, type Meta, type Session, type Stage, type Ticket } from "../lib/api";
-import { doneView, ukDay } from "../lib/done";
+import { doneView, todayFor } from "../lib/done";
 import { formatDate } from "../lib/format";
 import { assignChanges, awaitingCheckIn, byQueue, isFollowUp, isPrinted, isReturning, printGroups, queueLabel, defaultTab, rememberedTab, rememberTab, todaysNumber, type ListTab } from "../lib/listTab";
 import { useMe } from "../lib/deviceFixer";
@@ -59,7 +59,7 @@ export default function TicketList() {
   const me = useMe();
   const isHost = !!state.meta && fixersOf(state.meta).some((f) => f.value === me && f.host);
   const tab: ListTab = (picked?.me === me ? picked.tab : null) ?? rememberedTab(me) ?? defaultTab(isHost);
-  const today = ukDay(new Date().toISOString());
+  const today = todayFor(state.meta);
 
   useEffect(() => {
     let cancelled = false;

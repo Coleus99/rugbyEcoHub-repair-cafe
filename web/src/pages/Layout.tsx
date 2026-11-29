@@ -7,6 +7,7 @@ import logoUrl from "../assets/EcoHubRepairCafeUpdated.webp";
 import { fixersOf, getMeta, META_EVENT, type Meta } from "../lib/api";
 import { clearFixer, rememberFixer, useMe } from "../lib/deviceFixer";
 import { markAskedWho, shouldAskWho } from "../lib/askWho";
+import { formatDate } from "../lib/format";
 import FixerOptions from "./FixerOptions";
 import WhoAreYou from "./WhoAreYou";
 
@@ -28,7 +29,7 @@ export default function Layout() {
     <>
       {meta?.practice && (
         <p className="practice-banner" role="note">
-          Practice site. Try anything: nothing here goes to Restarters.
+          Practice site, set up as it will look on {meta.practiceDate ? formatDate(meta.practiceDate) : "the day"}, the next session. Try anything: nothing here goes to Restarters.
         </p>
       )}
       <header>

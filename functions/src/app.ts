@@ -287,6 +287,19 @@ export const createApp = (deps: AppDeps) => {
     return value;
   };
   const signedUp = async () => (await signUps()).volunteers;
+
+  // The practice site pretends it's the day of the next session, at the
+  // real time of day, so volunteers see what they'd see on the day: the
+  // queue, check-in numbers and Done all work as on that date.
+  const practiceDay = async (): Promise<string | null> =>
+    deps.syncConfig().practice ? (await signUps()).session?.date ?? null : null;
+  const clock = async (): Promise<Date> => {
+    const real = deps.now?.() ?? new Date();
+    const day = await practiceDay();
+    if (!day) return real;
+    const sinceMidnight = real.getTime() - londonMidnight(londonDate(real));
+    return new Date(londonMidnight(day) + sinceMidnight);
+  };
   const getFixers = async () => mergeFixers(
     await signedUp(), (await getMeta()).options.repair_fixer ?? [],
   );
@@ -306,6 +319,8 @@ export const createApp = (deps: AppDeps) => {
       nextSession: session,
       // The dev site, which never sends anything to Restarters.
       practice: !!deps.syncConfig().practice,
+      // The day the practice site is pretending it is, or null.
+      practiceDate: await practiceDay(),
     });
   });
 
@@ -342,7 +357,7 @@ export const createApp = (deps: AppDeps) => {
     }
     let value: Session | null = null;
     try {
-      const today = londonDate(deps.now?.() ?? new Date());
+      const today = londonDate(await clock());
       const event = await deps.restarters().latestEventOnOrBefore(
         deps.syncConfig().groupId, today,
       );
@@ -497,9 +512,14 @@ export const createApp = (deps: AppDeps) => {
     const wasOpen = isOpen(before.properties.hs_pipeline_stage);
     if (stage && !isOpen(stage) && wasOpen) {
       const session = await latestSession();
-      const today = londonDate(deps.now?.() ?? new Date());
+      const now = await clock();
+      const today = londonDate(now);
       if (session && session.date < today) {
         await deps.hubspot().updateTicket(id, {closed_date: session.start});
+      } else if (await practiceDay()) {
+        // Practice site: closed on the pretend day, so it shows on Done.
+        await deps.hubspot().updateTicket(id,
+          {closed_date: now.toISOString()});
       }
     }
     let ticket = await getRepairTicket(deps, id);
@@ -533,7 +553,7 @@ export const createApp = (deps: AppDeps) => {
     const {stages} = await getMeta();
     const before = await getRepairTicket(deps, id);
     const p = before.properties;
-    const now = deps.now?.() ?? new Date();
+    const now = await clock();
     const changes: Properties = {};
     if (printed && !p.repair_printed_at) {
       changes.repair_printed_at = now.toISOString();

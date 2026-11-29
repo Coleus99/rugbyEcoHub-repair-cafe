@@ -44,7 +44,7 @@ export default function WhoAreYou({ meta, me, onClose }: { meta: Meta | undefine
   return (
     // Esc (cancel) counts as Skip.
     <dialog ref={dialog} className="who-dialog" aria-labelledby="who-title" onCancel={onClose}>
-      <h2 id="who-title">Who's using this phone?</h2>
+      <h2 id="who-title">Who's using this device?</h2>
       <p>We use this to show you your repairs and fill in your name as the fixer.</p>
 
       <section className="who-step">

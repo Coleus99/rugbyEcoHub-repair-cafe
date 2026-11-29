@@ -20,7 +20,7 @@ export type Session = { id: number; date: string; start: string; title: string }
 // host: hosting that session on Restarters.
 export type Fixer = Option & { signedUp: boolean; host?: boolean };
 // practice: the dev site, which never sends anything to Restarters.
-export type Meta = { stages: Stage[]; options: Record<string, Option[]>; fixers?: Fixer[]; practice?: boolean; nextSession?: Session | null };
+export type Meta = { stages: Stage[]; options: Record<string, Option[]>; fixers?: Fixer[]; practice?: boolean; practiceDate?: string | null; nextSession?: Session | null };
 
 // Everyone who can be picked as a fixer. Older servers only send options.
 // The server sorts meta.fixers. The fallback (an older server) is sorted here.

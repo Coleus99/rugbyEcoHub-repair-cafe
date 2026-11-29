@@ -438,6 +438,34 @@ describe("checking in", () => {
     expect(restarters.createDevice).not.toHaveBeenCalled();
   });
 
+  it("checks in on the next session's day on the practice site", async () => {
+    booking();
+    hubspot.countTickets.mockResolvedValue(20);
+    const practiceApp = createApp({
+      hubspot: () => hubspot as unknown as HubSpot,
+      pipelineId: () => "0",
+      restarters: () => restarters as unknown as Restarters,
+      syncConfig: () => ({groupId: "116", stageStatus: {}, practice: true}),
+      verifyToken: async () => undefined,
+      now: () => NOW, // 21 Nov. The fake next session is 5 Dec.
+    });
+    const meta = await request(practiceApp).get("/api/meta")
+      .set("Authorization", "Bearer good");
+    expect(meta.body.practiceDate).toBe("2026-12-05");
+
+    await request(practiceApp).post(`/api/tickets/${TICKET.id}/checkin`)
+      .set("Authorization", "Bearer good").send({});
+    expect(hubspot.countTickets).toHaveBeenCalledWith([
+      {propertyName: "hs_pipeline", operator: "EQ", value: "0"},
+      {propertyName: "repair_checked_in_at", operator: "GTE",
+        value: String(Date.parse("2026-12-05T00:00:00Z"))},
+    ]);
+    expect(hubspot.updateTicket).toHaveBeenCalledWith(TICKET.id, {
+      repair_checked_in_at: "2026-12-05T10:30:00.000Z",
+      repair_queue_number: "21",
+    });
+  });
+
   it("counts from London midnight in summer time", async () => {
     booking();
     await request(createApp({
