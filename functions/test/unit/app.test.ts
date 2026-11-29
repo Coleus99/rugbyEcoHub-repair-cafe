@@ -15,7 +15,9 @@ import {
   type Pipeline,
   type Ticket,
 } from "../../src/hubspot";
-import type {Restarters, Volunteer} from "../../src/restarters";
+import type {
+  GroupMember, Restarters, Volunteer,
+} from "../../src/restarters";
 
 const vol = (name: string): Volunteer => ({name, host: false});
 import {fixture} from "../fixtures";
@@ -61,6 +63,8 @@ const fakeRestarters = () => ({
   updateDevice: vi.fn(async () => undefined),
   deleteDevice: vi.fn(async () => undefined),
   eventVolunteers: vi.fn(async (): Promise<Volunteer[]> => []),
+  groupMembers: vi.fn(async (): Promise<GroupMember[]> => []),
+  addEventVolunteer: vi.fn(async () => undefined),
 });
 
 let hubspot: ReturnType<typeof fakeHubSpot>;
@@ -918,3 +922,72 @@ describe("fixers from Restarters sign-ups", () => {
     expect(restarters.eventVolunteers).not.toHaveBeenCalled();
   });
 });
+
+describe("I'm coming", () => {
+  const member = (name: string, user: number): GroupMember =>
+    ({name, user, host: false});
+  const attend = (name: string) =>
+    post("/api/attend").send({name});
+
+  it("lists group members as registered, matched to HubSpot names", () => {
+    const fixers = mergeFixers([vol("Jo New")], OPTIONS.repair_fixer,
+      [member("Alex Example", 768), member("Sam Sample", 6487)]);
+    expect(fixers).toEqual([
+      {value: "Jo New", label: "Jo New", signedUp: true},
+      {value: "Alex E", label: "Alex E", signedUp: false, registered: true},
+      {value: "Pete N", label: "Pete N", signedUp: false},
+      {value: "Sam Sample", label: "Sam Sample", signedUp: false,
+        registered: true},
+    ]);
+  });
+
+  it("adds a group member under their account", async () => {
+    restarters.groupMembers.mockResolvedValue([member("Alex Example", 768)]);
+    const res = await attend("Alex E");
+    expect(res.status).toBe(200);
+    expect(restarters.addEventVolunteer)
+      .toHaveBeenCalledWith(19170, {user: 768});
+    expect(res.body).toMatchObject({alreadyConfirmed: false,
+      session: {id: 19170}});
+  });
+
+  it("adds anyone else by name only", async () => {
+    await attend("Pete N");
+    expect(restarters.addEventVolunteer)
+      .toHaveBeenCalledWith(19170, {fullName: "Pete N"});
+  });
+
+  it("doesn't add someone twice", async () => {
+    restarters.eventVolunteers.mockResolvedValue([vol("Alex Example")]);
+    const res = await attend("Alex E");
+    expect(res.body.alreadyConfirmed).toBe(true);
+    expect(restarters.addEventVolunteer).not.toHaveBeenCalled();
+  });
+
+  it("says so if Restarters fails", async () => {
+    restarters.addEventVolunteer.mockRejectedValue(new Error("down"));
+    const res = await attend("Pete N");
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/Restarters/);
+  });
+
+  it("needs a name", async () => {
+    expect((await attend("")).status).toBe(400);
+  });
+
+  it("only remembers it on the practice site", async () => {
+    app = createApp({
+      hubspot: () => hubspot as unknown as HubSpot,
+      pipelineId: () => "0",
+      restarters: () => restarters as unknown as Restarters,
+      syncConfig: () => ({groupId: "116", stageStatus: {}, practice: true}),
+      verifyToken: async () => undefined,
+    });
+    await attend("Pete N");
+    expect(restarters.addEventVolunteer).not.toHaveBeenCalled();
+    const meta = await get("/api/meta");
+    expect(meta.body.fixers[0])
+      .toEqual({value: "Pete N", label: "Pete N", signedUp: true});
+  });
+});
+

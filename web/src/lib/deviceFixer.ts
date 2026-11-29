@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-// Who is using this phone or tablet ("I am…"), so Repairs can show Mine
+// Who is using this phone or tablet ("Logged in as"), so Repairs can show Mine
 // and the next ticket opened here can start with their name. Stored in
 // this browser only. If storage is blocked (e.g. private browsing) it just
 // doesn't remember.

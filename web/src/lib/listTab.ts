@@ -52,7 +52,7 @@ export function byQueue(tickets: Ticket[], today: string): Ticket[] {
 }
 
 // The tab picked by hand in this visit, if it was picked by the same
-// person. Choosing someone else in "I am" goes back to their default.
+// person. Someone else logging in on the device goes back to their default.
 export function rememberedTab(me: string): ListTab | null {
   try {
     const saved = JSON.parse(sessionStorage.getItem(KEY) ?? "null") as { tab?: ListTab; me?: string } | null;

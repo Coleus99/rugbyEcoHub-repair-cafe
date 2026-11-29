@@ -763,27 +763,12 @@ button.primary {
   }
 }
 
-/* "I am…" in the header. */
+/* "Logged in as" and Sign out in the header. */
 .currentUserWrapper {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.5rem;
-}
-
-.me-picker {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-
-  select {
-    max-width: 12rem;
-    padding: 0.35em;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--bg);
-    font-weight: 600;
-  }
 }
 
 /* Queue number from check-in, for matching the whiteboard. */
@@ -940,5 +925,28 @@ header a.help-link {
 .help-page {
   li + li {
     margin-top: 0.4rem;
+  }
+}
+
+/* "You're down as coming" in the sign-in question. */
+.who-status {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--group-repair-border);
+  border-radius: 8px;
+  background: var(--group-repair);
+  font-weight: 600;
+}
+
+.who-dialog .field select {
+  margin-top: 0.25rem;
+}
+
+/* "Logged in as Chris C" in the header. The name reopens the question. */
+header .logged-in-as {
+  color: var(--text);
+  font-size: 0.95rem;
+
+  button.link {
+    font-weight: 600;
   }
 }

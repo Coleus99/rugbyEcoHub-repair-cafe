@@ -44,7 +44,7 @@ export default function TicketList() {
   const [state, setState] = useState<State>({});
   const [reloads, setReloads] = useState(0);
   // The tab picked by hand, and who picked it. Unpicked, or picked by
-  // someone else on this device, it's the default for whoever "I am" is.
+  // someone else on this device, it's the default for whoever is logged in on this device.
   const [picked, setPicked] = useState<{ tab: ListTab; me: string } | null>(null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
@@ -256,7 +256,7 @@ export default function TicketList() {
               <input type="checkbox" checked={showMine} disabled={!me} onChange={(e) => chooseMine(e.target.checked)} />
               Only mine{me && ` (${mine.length})`}
             </label>
-            {!me && <span className="muted">Choose who you are at the top to see your items and take new ones.</span>}
+            {!me && <span className="muted">Choose your name at the top to see your items and take new ones.</span>}
           </div>
           {repairs.length === 0 && <p>{showMine ? "Nothing assigned to you. Untick Only mine to take an item." : filtering ? "No checked-in repairs match." : "No repairs checked in yet. People checked in on the Check in tab show up here."}</p>}
           <StageGroups stages={meta.stages.filter((s) => s.open)} tickets={repairs} meta={meta} onAssign={replaceTicket} today={today} me={me} />

@@ -21,25 +21,25 @@ export default function Help() {
 
         <h2>Before the session</h2>
         <ol>
+          <li>Sign in with the shared password and choose your name.</li>
+          <li>Press <strong>I'm coming</strong>. The hosts can see who's coming, and your name goes to the top of the fixer lists.</li>
           <li>
+            Optional:{" "}
             <a href={RESTARTERS_GROUP_INVITE} target="_blank" rel="noreferrer">
-              Join the Rugby Eco Hub group on Restarters
+              join the Rugby Eco Hub group on Restarters
             </a>{" "}
-            if you haven't already.
-          </li>
-          <li>
-            Press <strong>RSVP</strong> next to the session on the{" "}
+            to get invites and reminders for each session. If you have an account, you can also press <strong>RSVP</strong> next to the session on the{" "}
             <a href={RESTARTERS_GROUP_PAGE} target="_blank" rel="noreferrer">
               group's events list
             </a>
-            . Your name then appears at the top of the fixer list in the app.
+            .
           </li>
         </ol>
         <img src={rsvpUrl} alt="The Repair Cafe Rugby events list on Restarters, with the RSVP button next to the session" className="who-screenshot" />
 
         <h2>On the day</h2>
         <ol>
-          <li>Sign in with the shared password and choose your name when asked.</li>
+          <li>Sign in and choose your name. If you didn't say you were coming, press <strong>I'm here today</strong>.</li>
           <li>The Repairs tab shows the items the host has assigned to you, with their queue numbers from the whiteboard.</li>
           <li>Untick Only mine to see items nobody has been given yet. If the host hasn't assigned one, press Take it to make it yours.</li>
           <li>Open the item, record what you found and what you did, and choose the outcome.</li>

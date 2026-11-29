@@ -11,6 +11,9 @@ export type RestartersEvent = {id: number; start: string; title: string};
 // is Host (role 3). Volunteers are role 4.
 export type Volunteer = {name: string; host: boolean};
 const HOST_ROLE = 3;
+// Someone in the group with a Restarters account.
+export type GroupMember = {user: number; name: string; host: boolean};
+type RawMember = {user?: number | null; name?: string | null; host?: boolean};
 type EventVolunteer = {
   confirmed?: boolean;
   role?: number | string | null;
@@ -99,6 +102,33 @@ export const createRestarters = (token: string, fetchFn = fetch) => {
       return [...byName.values()];
     },
 
+    // Members of the group with a Restarters account. Only names, user ids
+    // and the host flag are kept.
+    groupMembers: async (groupId: string): Promise<GroupMember[]> => {
+      const data = await call<{data?: RawMember[]}>(
+        "GET", `/groups/${groupId}/volunteers`,
+      );
+      return (data.data ?? [])
+        .filter((m) => m.user && m.name?.trim())
+        .map((m) => ({
+          user: Number(m.user), name: (m.name ?? "").trim(), host: !!m.host,
+        }));
+    },
+
+    // Mark someone as coming to an event, as a host would on the event
+    // page. A member is added by user id, so it shows against their
+    // account. Anyone else is added by name only. Restarters doesn't check
+    // for repeats, so check the volunteer list first. Must not be
+    // multipart, or PHP drops the fields (as with updateDevice).
+    addEventVolunteer: async (
+      eventId: number, who: {user: number} | {fullName: string},
+    ) => {
+      const fields: Record<string, string> = "user" in who ?
+        {user: String(who.user)} : {full_name: who.fullName};
+      await call("PUT", `/api/events/${eventId}/volunteers`,
+        new URLSearchParams(fields));
+    },
+
     // Create needs multipart. The new id is the top-level id.
     createDevice: async (fields: DeviceFields) => {
       const form = new FormData();
@@ -131,6 +161,7 @@ export const readOnlyRestarters = (restarters: Restarters): Restarters => {
     createDevice: refuse,
     updateDevice: refuse,
     deleteDevice: refuse,
+    addEventVolunteer: refuse,
   };
 };
 

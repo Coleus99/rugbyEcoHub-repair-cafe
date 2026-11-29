@@ -15,6 +15,7 @@ import {
 import {
   londonDate,
   londonMidnight,
+  type GroupMember,
   type Restarters,
   type Volunteer,
 } from "./restarters";
@@ -106,10 +107,13 @@ export type Meta = {
 };
 
 // Someone who can be picked as the fixer. signedUp: confirmed on
-// Restarters for the current or next session. host: hosting that session
-// on Restarters, so the app opens on Check in for them. Only set when true.
+// Restarters for the current or next session, with an account or by name
+// only. host: hosting that session on Restarters, so the app opens on Check
+// in for them. registered: in the group on Restarters with an account.
+// host and registered are only set when true.
 export type Fixer = {
   value: string; label: string; signedUp: boolean; host?: boolean;
+  registered?: boolean;
 };
 
 // "Martin B" in HubSpot and "Martin Bryant" on Restarters are the same
@@ -124,32 +128,48 @@ export const sameFixer = (option: string, fullName: string) => {
   return b[b.length - 1].startsWith(a[a.length - 1]);
 };
 
-// Signed-up volunteers first, using the HubSpot option where there is one
-// so past tickets still match, then the other HubSpot options. Each group
-// is in alphabetical order.
+// Everyone who can be picked as the fixer: the session's sign-ups, the
+// group's Restarters members and HubSpot's Fixer options, each person once.
+// Where a HubSpot option matches, it's used, so past tickets still match.
+// Signed-up volunteers come first, then everyone else, each group in
+// alphabetical order. The app lists registered members first when people
+// pick their own name.
 export const mergeFixers = (
   signedUp: (string | Volunteer)[], options: PropertyOption[],
+  members: GroupMember[] = [],
 ): Fixer[] => {
+  const fixers: Fixer[] = [];
   const used = new Set<string>();
-  const first = signedUp.map((v): Fixer => {
-    const {name, host} = typeof v === "string" ? {name: v, host: false} : v;
-    const role = host ? {host: true} : {};
+  // The person's existing entry, or a new one from a HubSpot option or the
+  // Restarters name.
+  const entryFor = (name: string, signedUp: boolean) => {
+    const existing = fixers.find((f) => sameFixer(f.label, name));
+    if (existing) return existing;
     const option = options.find((o) =>
       !used.has(o.value) && sameFixer(o.label, name));
-    if (option) {
-      used.add(option.value);
-      const {value, label} = option;
-      return {value, label, signedUp: true, ...role};
+    if (option) used.add(option.value);
+    const fixer: Fixer = option ?
+      {value: option.value, label: option.label, signedUp} :
+      {value: name, label: name, signedUp};
+    fixers.push(fixer);
+    return fixer;
+  };
+  for (const v of signedUp) {
+    const {name, host} = typeof v === "string" ? {name: v, host: false} : v;
+    const fixer = entryFor(name, true);
+    if (host) fixer.host = true;
+  }
+  for (const m of members) entryFor(m.name, false).registered = true;
+  for (const o of options) {
+    if (!used.has(o.value) && !fixers.some((f) => f.value === o.value)) {
+      fixers.push({value: o.value, label: o.label, signedUp: false});
     }
-    return {value: name, label: name, signedUp: true, ...role};
-  });
-  const rest = options.filter((o) => !used.has(o.value) &&
-    !first.some((f) => f.value === o.value));
+  }
   const byLabel = (a: {label: string}, b: {label: string}) =>
     a.label.localeCompare(b.label, "en-GB", {sensitivity: "base"});
   return [
-    ...first.sort(byLabel),
-    ...rest.map((o) => ({...o, signedUp: false})).sort(byLabel),
+    ...fixers.filter((f) => f.signedUp).sort(byLabel),
+    ...fixers.filter((f) => !f.signedUp).sort(byLabel),
   ];
 };
 
@@ -252,22 +272,32 @@ export const createApp = (deps: AppDeps) => {
   });
 
   // Volunteers signed up on Restarters for today's session, or the next
-  // one if there's none today, and that session, so the app can link to
-  // its RSVP page. Cached for 10 minutes. If Restarters can't be reached,
-  // nobody is marked as signed up and the HubSpot list is used.
+  // one if there's none today, that session, and the group's members with
+  // a Restarters account. Cached for 10 minutes. If Restarters can't be
+  // reached, nobody is marked as signed up and the HubSpot list is used.
   // fresh skips the cache, for the list's Refresh button.
-  type SignUps = {volunteers: Volunteer[]; session: Session | null};
+  type SignUps = {
+    volunteers: Volunteer[]; session: Session | null; members: GroupMember[];
+  };
   let signUpCache: {value: SignUps; expires: number} | undefined;
+  // Practice site only: people who pressed "I'm coming", kept in memory
+  // instead of being sent to Restarters. Lost when the server restarts.
+  const practiceAttending: Volunteer[] = [];
   const signUps = async (fresh = false): Promise<SignUps> => {
     if (!fresh && signUpCache && signUpCache.expires > Date.now()) {
-      return signUpCache.value;
+      return withPractice(signUpCache.value);
     }
-    const value: SignUps = {volunteers: [], session: null};
+    const restarters = deps.restarters();
+    const value: SignUps = {volunteers: [], session: null, members: []};
+    const members = restarters.groupMembers(deps.syncConfig().groupId)
+      .catch((err) => {
+        console.warn("Couldn't read Restarters group members", err);
+        return [] as GroupMember[];
+      });
     try {
       const today = londonDate(deps.now?.() ?? new Date());
       const end = new Date(`${today}T12:00:00Z`);
       end.setUTCDate(end.getUTCDate() + REBOOK_WEEKS * 7);
-      const restarters = deps.restarters();
       const events = await restarters.eventsBetween(
         deps.syncConfig().groupId, today, end.toISOString().slice(0, 10));
       const next = [...events]
@@ -281,12 +311,17 @@ export const createApp = (deps: AppDeps) => {
       }
     } catch (err) {
       console.warn("Couldn't read Restarters sign-ups", err);
-      return {volunteers: [], session: null};
+      return {volunteers: [], session: null, members: await members};
     }
+    value.members = await members;
     signUpCache = {value, expires: Date.now() + 10 * 60 * 1000};
-    return value;
+    return withPractice(value);
   };
-  const signedUp = async () => (await signUps()).volunteers;
+  const withPractice = (value: SignUps): SignUps => ({
+    ...value,
+    volunteers: [...value.volunteers, ...practiceAttending.filter((p) =>
+      !value.volunteers.some((v) => sameFixer(p.name, v.name)))],
+  });
 
   // The practice site pretends it's the day of the next session, at the
   // real time of day, so volunteers see what they'd see on the day: the
@@ -300,18 +335,21 @@ export const createApp = (deps: AppDeps) => {
     const sinceMidnight = real.getTime() - londonMidnight(londonDate(real));
     return new Date(londonMidnight(day) + sinceMidnight);
   };
-  const getFixers = async () => mergeFixers(
-    await signedUp(), (await getMeta()).options.repair_fixer ?? [],
-  );
+  const getFixers = async () => {
+    const {volunteers, members} = await signUps();
+    return mergeFixers(
+      volunteers, (await getMeta()).options.repair_fixer ?? [], members);
+  };
 
   // ?fresh=1 re-reads HubSpot and Restarters instead of using the cached
   // copies, so a late sign-up shows as soon as someone presses Refresh.
   app.get("/api/meta", async (req, res) => {
     const fresh = req.query.fresh === "1";
-    const [meta, {volunteers, session}] = await Promise.all([
+    const [meta, {volunteers, session, members}] = await Promise.all([
       getMeta(fresh), signUps(fresh),
     ]);
-    const fixers = mergeFixers(volunteers, meta.options.repair_fixer ?? []);
+    const fixers = mergeFixers(
+      volunteers, meta.options.repair_fixer ?? [], members);
     res.json({
       ...meta,
       fixers,
@@ -322,6 +360,40 @@ export const createApp = (deps: AppDeps) => {
       // The day the practice site is pretending it is, or null.
       practiceDate: await practiceDay(),
     });
+  });
+
+  // "I'm coming" (or "I'm here" on the day): mark someone as attending
+  // the next session on Restarters, so they don't have to log in there.
+  // A group member is added under their account, anyone else by name only.
+  // Does nothing if they're already confirmed, since Restarters would add
+  // them twice. The practice site only keeps it in memory.
+  app.post("/api/attend", async (req, res) => {
+    const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
+    if (!name) throw new BadRequest(400, "Choose your name first.");
+    const {session, volunteers, members} = await signUps(true);
+    if (!session) {
+      throw new BadRequest(400,
+        "There's no upcoming session on Restarters to sign up for.");
+    }
+    const label = (await getFixers()).find((f) => f.value === name)?.label ??
+      name;
+    const already = volunteers.some((v) =>
+      sameFixer(label, v.name) || sameFixer(v.name, label));
+    if (!already && deps.syncConfig().practice) {
+      practiceAttending.push({name: label, host: false});
+    } else if (!already) {
+      const member = members.find((m) => sameFixer(label, m.name));
+      try {
+        await deps.restarters().addEventVolunteer(session.id,
+          member ? {user: member.user} : {fullName: label});
+      } catch (err) {
+        console.error(`Couldn't add ${label} to event ${session.id}`, err);
+        throw new BadRequest(400,
+          "Couldn't reach Restarters. Try again, or tell the host.");
+      }
+      signUpCache = undefined;
+    }
+    res.json({session, alreadyConfirmed: already});
   });
 
   // Sessions a Needs follow-up item can be rebooked for: the group's
@@ -485,14 +557,14 @@ export const createApp = (deps: AppDeps) => {
 
     // 404 if it isn't a repair ticket.
     const before = await getRepairTicket(deps, id);
-    // A volunteer signed up on Restarters but not yet in HubSpot's Fixer
-    // list: add them, so HubSpot accepts the name. Other names are left
-    // for HubSpot to reject.
+    // A volunteer signed up on Restarters, or a member of the group there,
+    // but not yet in HubSpot's Fixer list: add them, so HubSpot accepts the
+    // name. Other names are left for HubSpot to reject.
     const fixer = properties.repair_fixer;
     const options = (await getMeta()).options.repair_fixer ?? [];
     if (fixer && !options.some((o) => o.value === fixer)) {
       const match = (await getFixers())
-        .find((f) => f.signedUp && f.value === fixer);
+        .find((f) => (f.signedUp || f.registered) && f.value === fixer);
       if (match) {
         await deps.hubspot().addPropertyOption("repair_fixer",
           {label: match.label, value: match.value});

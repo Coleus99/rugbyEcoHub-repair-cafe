@@ -16,9 +16,10 @@ export type Stage = { id: string; label: string; open: boolean; restartersStatus
 export type Option = { label: string; value: string };
 // The latest repair session (Restarters event) up to today.
 export type Session = { id: number; date: string; start: string; title: string };
-// signedUp: confirmed on Restarters for today's (or the next) session.
-// host: hosting that session on Restarters.
-export type Fixer = Option & { signedUp: boolean; host?: boolean };
+// signedUp: coming to today's (or the next) session, confirmed on
+// Restarters or with I'm coming here. host: hosting that session.
+// registered: in the group on Restarters with an account.
+export type Fixer = Option & { signedUp: boolean; host?: boolean; registered?: boolean };
 // practice: the dev site, which never sends anything to Restarters.
 export type Meta = { stages: Stage[]; options: Record<string, Option[]>; fixers?: Fixer[]; practice?: boolean; practiceDate?: string | null; nextSession?: Session | null };
 
@@ -141,3 +142,8 @@ export const removeAttachment = (id: string, fileId: string) =>
 export const checkIn = (id: string, printed = false) =>
   apiFetch<{ ticket: Ticket }>(`/tickets/${id}/checkin`, { method: "POST", body: JSON.stringify({ printed }) }).then((r) => r.ticket);
 
+
+// "I'm coming": marks the person as attending the next session on
+// Restarters, under their account if they have one. alreadyConfirmed if
+// they were on the list already.
+export const attend = (name: string) => apiFetch<{ session: Session; alreadyConfirmed: boolean }>("/attend", { method: "POST", body: JSON.stringify({ name }) });

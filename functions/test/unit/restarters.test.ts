@@ -33,6 +33,34 @@ describe("Restarters client", () => {
         .toBe("https://restarters.net/api/events/19169/volunteers?api_token=tok");
     });
 
+  it("lists group members with accounts, names and ids only", async () => {
+    const fetchFn = respond(200, {data: [
+      {id: 1, user: 768, group: 116, name: "Martin Bryant", host: true},
+      {id: 2, user: null, group: 116, name: "No Account", host: false},
+    ]});
+    const members = await createRestarters("tok", fetchFn).groupMembers("116");
+    expect(members).toEqual([{user: 768, name: "Martin Bryant", host: true}]);
+    expect(fetchFn.mock.calls[0][0]).toBe(
+      "https://restarters.net/api/v2/groups/116/volunteers?api_token=tok");
+  });
+
+  it("adds an event volunteer by user id or name, not multipart",
+    async () => {
+      const fetchFn = respond(200, {success: true});
+      const restarters = createRestarters("tok", fetchFn);
+      await restarters.addEventVolunteer(19170, {user: 768});
+      await restarters.addEventVolunteer(19170, {fullName: "Jo Walkin"});
+
+      const [url, init] = fetchFn.mock.calls[0];
+      expect(url).toBe(
+        "https://restarters.net/api/events/19170/volunteers?api_token=tok");
+      expect(init?.method).toBe("PUT");
+      expect(init?.body).toBeInstanceOf(URLSearchParams);
+      expect(String(init?.body)).toBe("user=768");
+      expect(String(fetchFn.mock.calls[1][1]?.body))
+        .toBe("full_name=Jo+Walkin");
+    });
+
   it("never writes when read only (practice site)", async () => {
     const fetchFn = respond(200, {id: 1});
     const restarters = readOnlyRestarters(createRestarters("tok", fetchFn));
@@ -40,6 +68,7 @@ describe("Restarters client", () => {
     await expect(restarters.createDevice({eventid: "1"})).rejects.toThrow();
     await expect(restarters.updateDevice(1, {})).rejects.toThrow();
     await expect(restarters.deleteDevice(1)).rejects.toThrow();
+    await expect(restarters.addEventVolunteer(1, {user: 2})).rejects.toThrow();
     expect(fetchFn).not.toHaveBeenCalled();
   });
 
