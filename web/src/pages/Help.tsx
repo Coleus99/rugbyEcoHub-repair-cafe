@@ -1,6 +1,13 @@
 import { Link, useSearchParams } from "react-router";
 import logoUrl from "../assets/EcoHubRepairCafeUpdated.webp";
 import rsvpUrl from "../assets/restarters-rsvp.png";
+import whoNotComingYetUrl from "../assets/help/who-not-coming-yet.png";
+import whoComingUrl from "../assets/help/who-coming.png";
+import onlyMineUrl from "../assets/help/only-mine.png";
+import takeItUrl from "../assets/help/take-it.png";
+import itemStartedUrl from "../assets/help/item-started.png";
+import repairDetailsUrl from "../assets/help/repair-details.png";
+import savedUrl from "../assets/help/saved.png";
 import { RESTARTERS_GROUP_INVITE, RESTARTERS_GROUP_PAGE } from "../lib/restartersLinks";
 
 // Booking a walk-in on the day: the form for the reception laptop, and a
@@ -50,11 +57,22 @@ export default function Help() {
 function FixerHelp() {
   return (
     <>
+      <div className="help-signin">
+        <p>
+          <strong>Signing in:</strong> sign in to the app with <strong>repaircaferugby@gmail.com</strong>. The password is shared in the WhatsApp group.
+        </p>
+        <p>Restarters has a separate login, which is optional. See step 3 below.</p>
+      </div>
+
       <h2>Before the session</h2>
       <ol>
-        <li>Sign in with the shared password and choose your name.</li>
         <li>
-          Press <strong>I'm coming</strong>. The hosts can see who's coming, and your name goes to the top of the fixer lists.
+          Sign in with the shared password and choose your name. If you're not on the list for the session yet, press <strong>I'm coming</strong>. The hosts can see who's coming, and your name goes to the top of the fixer lists.
+          <Shot src={whoNotComingYetUrl} alt="Who's using this device, with a name chosen and the I'm here today button" narrow />
+        </li>
+        <li>
+          Once you're on the list, it says you're down as coming. Press <strong>Continue</strong>.
+          <Shot src={whoComingUrl} alt="Who's using this device, saying You're down as coming today, with Continue" narrow />
         </li>
         <li>
           Optional:{" "}
@@ -66,6 +84,7 @@ function FixerHelp() {
             group's events list
           </a>
           .
+          <Shot src={rsvpUrl} alt="The Repair Cafe Rugby events list on Restarters, with the RSVP button next to the session" />
         </li>
       </ol>
       <p>
@@ -75,20 +94,41 @@ function FixerHelp() {
         </a>
         , or message the host on WhatsApp.
       </p>
-      <img src={rsvpUrl} alt="The Repair Cafe Rugby events list on Restarters, with the RSVP button next to the session" className="who-screenshot" />
 
       <h2>On the day</h2>
       <ol>
         <li>
           Sign in and choose your name. If you didn't say you were coming, press <strong>I'm here today</strong>.
         </li>
-        <li>The Repairs tab shows the items the host has assigned to you, with their queue numbers from the whiteboard.</li>
-        <li>Untick Only mine to see items nobody has been given yet. If the host hasn't assigned one, press Take it to make it yours.</li>
-        <li>Open the item, record what you found and what you did, and choose the outcome.</li>
-        <li>Saving as Repaired, Can't repair or Needs follow-up sends the item to Restarters.</li>
+        <li>
+          The <strong>Repairs</strong> tab shows the items the host has assigned to you, with their queue numbers from the whiteboard.
+          <Shot src={onlyMineUrl} alt="Repairs with Only mine ticked, showing one item assigned to this fixer" />
+        </li>
+        <li>
+          Untick <strong>Only mine</strong> to see items nobody has been given yet. If the host hasn't assigned one, press <strong>Take it</strong> to make it yours.
+          <Shot src={takeItUrl} alt="Repairs with Only mine unticked, showing new items with Take it buttons" />
+        </li>
+        <li>
+          Open the item. Once you start, set the <strong>Status</strong> to In Progress. You can correct the item details and the issue if they're wrong.
+          <Shot src={itemStartedUrl} alt="An item's page, with the item details and the Repair section showing Status In Progress" />
+        </li>
+        <li>
+          Enter the repair details: what was wrong and what you did, any spare parts, and the outcome as the Status. Then press <strong>Save</strong> at the bottom of the page.
+          <Shot src={repairDetailsUrl} alt="The Repair section with Status Repaired, the problem and fix filled in, and Save at the bottom" />
+        </li>
+        <li>
+          The app shows a summary of what you saved. Saving as Repaired, Can't repair or Needs follow-up also sends the item to Restarters.
+          <Shot src={savedUrl} alt="The Saved summary for a repaired item, with Edit repair and Back to list" narrow />
+        </li>
       </ol>
     </>
   );
+}
+
+// A screenshot under a step. narrow for small ones such as the sign-in
+// question, so they aren't blown up on a wide screen.
+function Shot({ src, alt, narrow }: { src: string; alt: string; narrow?: boolean }) {
+  return <img src={src} alt={alt} className={narrow ? "help-shot narrow" : "help-shot"} loading="lazy" />;
 }
 
 function HostHelp() {

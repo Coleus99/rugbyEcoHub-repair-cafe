@@ -978,3 +978,30 @@ header .logged-in-as {
   margin: 0 0 0.4rem;
   text-align: right;
 }
+
+/* Screenshots on the help page, under their step. */
+.help-shot {
+  display: block;
+  max-width: min(100%, 34rem);
+  height: auto;
+  margin: 0.6rem 0 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  &.narrow {
+    max-width: min(100%, 26rem);
+  }
+}
+
+/* How to sign in, at the top of the fixers' help. */
+.help-signin {
+  margin: 1rem 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--group-item-border);
+  border-radius: 8px;
+  background: var(--group-item);
+
+  p {
+    margin: 0.25rem 0;
+  }
+}
