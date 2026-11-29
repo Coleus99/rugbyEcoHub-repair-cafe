@@ -968,3 +968,13 @@ header .logged-in-as {
     font-weight: 600;
   }
 }
+
+/* Several check-in messages: one per item. */
+.notice + .notice {
+  margin-top: 0.5rem;
+}
+
+.dismiss-all {
+  margin: 0 0 0.4rem;
+  text-align: right;
+}

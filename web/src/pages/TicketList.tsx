@@ -53,10 +53,12 @@ export default function TicketList() {
   // Bookings ticked on To print, to print their job sheets in one go.
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const navigate = useNavigate();
+  // A problem checking in, shown until dismissed.
   const [notice, setNotice] = useState("");
-  // The item just checked in, when it was only one, so the notice can offer
-  // its fixer dropdown without going to Repairs.
-  const [justCheckedIn, setJustCheckedIn] = useState("");
+  // Items checked in on this page, newest first. Each gets its own message
+  // with its number for the whiteboard and a fixer dropdown, until
+  // dismissed.
+  const [checkedIn, setCheckedIn] = useState<string[]>([]);
   const [checkingIn, setCheckingIn] = useState("");
   const [onlyMine, setOnlyMine] = useState(rememberedMine);
   const me = useMe();
@@ -168,31 +170,22 @@ export default function TicketList() {
   // with its queue number, which the notice repeats for the whiteboard.
   const checkInTickets = async (list: Ticket[]) => {
     setNotice("");
-    setJustCheckedIn("");
-    const numbers: string[] = [];
-    let problem = "";
     try {
       for (const [i, t] of list.entries()) {
         setCheckingIn(list.length > 1 ? `Checking in ${i + 1} of ${list.length}…` : t.id);
         const saved = await checkIn(t.id);
         replaceTicket(saved);
-        numbers.push(`${saved.properties.repair_queue_number ?? "?"} ${saved.properties.subject ?? ""}`.trim());
+        setCheckedIn((ids) => [saved.id, ...ids.filter((id) => id !== saved.id)]);
       }
     } catch (err) {
-      problem = `Couldn't check in: ${(err as Error).message}`;
+      setNotice(`Couldn't check in: ${(err as Error).message}`);
     } finally {
       setCheckingIn("");
       setSelected(new Set());
-      const done = numbers.length === 0 ? "" : numbers.length === 1 ? `Checked in as number ${numbers[0]}. Write it on the board.` : `Checked in: ${numbers.join(", ")}. Write them on the board.`;
-      setNotice([done, problem].filter(Boolean).join(" "));
-      if (list.length === 1 && numbers.length === 1) setJustCheckedIn(list[0].id);
     }
   };
-  const dismissNotice = () => {
-    setNotice("");
-    setJustCheckedIn("");
-  };
-  const assignNow = tickets?.find((t) => t.id === justCheckedIn);
+  const dismissCheckIn = (id: string) => setCheckedIn((ids) => ids.filter((i) => i !== id));
+  const checkInAlerts = checkedIn.map((id) => tickets?.find((t) => t.id === id)).filter((t): t is Ticket => !!t);
   // Searching Done covers every day in the last 90, not just the session.
   const done = meta && doneView(matches(tabTickets.done), matches(tabTickets.finishedFollowUps), meta.stages, { sessionDay: completed.session?.date, allDays: filtering, onlyFailed });
   // While searching, every tab shows how many results it has.
@@ -243,22 +236,36 @@ export default function TicketList() {
       {error && <p role="alert" className="error">{error}</p>}
       {!error && !tickets && <p>Loading…</p>}
       {notice && (
-        <div role="status" className="notice">
-          <p>
-            {notice}{" "}
-            <button type="button" className="link" onClick={dismissNotice}>
-              Dismiss
-            </button>
-          </p>
-          {/* One item checked in: give it a fixer here, or later on Repairs. */}
-          {assignNow && meta && (
+        <p role="alert" className="error">
+          {notice}{" "}
+          <button type="button" className="link" onClick={() => setNotice("")}>
+            Dismiss
+          </button>
+        </p>
+      )}
+      {checkInAlerts.length > 1 && (
+        <p className="dismiss-all">
+          <button type="button" className="link" onClick={() => setCheckedIn([])}>
+            Dismiss all {checkInAlerts.length}
+          </button>
+        </p>
+      )}
+      {meta &&
+        checkInAlerts.map((t) => (
+          <div key={t.id} role="status" className="notice">
+            <p>
+              Checked in as number {t.properties.repair_queue_number ?? "?"} {t.properties.subject ?? ""}. Write it on the board.{" "}
+              <button type="button" className="link" onClick={() => dismissCheckIn(t.id)}>
+                Dismiss
+              </button>
+            </p>
+            {/* Give it a fixer here, or later on Repairs. */}
             <div className="notice-assign">
               <span>Fixer</span>
-              <AssignFixer ticket={assignNow} meta={meta} onSaved={replaceTicket} />
+              <AssignFixer ticket={t} meta={meta} onSaved={replaceTicket} />
             </div>
-          )}
-        </div>
-      )}
+          </div>
+        ))}
 
       {meta && tickets && tab === "toPrint" && (
         <div role="tabpanel" aria-label="Host check in">
