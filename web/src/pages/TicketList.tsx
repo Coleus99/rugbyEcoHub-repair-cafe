@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { checkIn, fixersOf, getCompletedTickets, getMeta, getTickets, updateTicket, type Meta, type Session, type Stage, type Ticket } from "../lib/api";
+import { checkIn, fixersOf, getCompletedTickets, getMeta, getTickets, META_EVENT, updateTicket, type Meta, type Session, type Stage, type Ticket } from "../lib/api";
 import { doneView, todayFor } from "../lib/done";
 import { formatDate } from "../lib/format";
 import { assignChanges, awaitingCheckIn, byQueue, isFollowUp, isPrinted, isReturning, printGroups, queueLabel, defaultTab, rememberedTab, rememberTab, todaysNumber, type ListTab } from "../lib/listTab";
@@ -71,6 +71,22 @@ export default function TicketList() {
       cancelled = true;
     };
   }, [reloads]);
+
+  // The fixer list changes when someone presses I'm coming in the sign-in
+  // question, which sits on top of this page. Swap in the new list.
+  useEffect(() => {
+    let cancelled = false;
+    const update = () =>
+      getMeta().then(
+        (meta) => !cancelled && setState((s) => ({ ...s, meta })),
+        () => undefined, // the next Refresh shows any error
+      );
+    window.addEventListener(META_EVENT, update);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(META_EVENT, update);
+    };
+  }, []);
 
   // Completed tickets load on open and on Refresh, separately so the open
   // list doesn't wait. The category filter needs them straight away.
