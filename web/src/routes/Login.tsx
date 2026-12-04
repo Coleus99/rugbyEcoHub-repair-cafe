@@ -5,6 +5,7 @@ import { FirebaseError } from "firebase/app";
 import { auth } from "../lib/firebase";
 import { useAuth } from "../lib/useAuth";
 import { askWhoAfterSignIn } from "../lib/askWho";
+import { sessionLinkExpired } from "../lib/sessionLink";
 
 // Turn Firebase error codes into messages volunteers can act on.
 function friendlyError(err: unknown): string {
@@ -62,6 +63,11 @@ function Login() {
     <form onSubmit={handleSignIn} className="login">
       <h2>Sign in</h2>
       {error && <p role="alert" className="error">{error}</p>}
+      {!error && sessionLinkExpired() && (
+        <p role="note" className="notice">
+          Your session link has run out. Ask the host on WhatsApp for today's link, or sign in with the password.
+        </p>
+      )}
       {/* Read-only, but still sent so password managers can match it. */}
       <input type="email" autoComplete="username" value={SHARED_EMAIL} readOnly aria-label="Email" />
       <input

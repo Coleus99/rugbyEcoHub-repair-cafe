@@ -8,7 +8,7 @@ import {
   safeFileName,
   sameFixer,
 } from "../../src/app";
-import {signTicketKey} from "../../src/ticketKey";
+import {signSessionKey, signTicketKey} from "../../src/ticketKey";
 import {
   HubSpotError,
   type HubSpot,
@@ -723,6 +723,77 @@ describe("QR ticket keys", () => {
       .set("Authorization", key(TICKET.id, NOW.getTime() - 1));
     expect(res.status).toBe(401);
     expect(res.body.error).toMatch(/expired/);
+  });
+});
+
+describe("session links", () => {
+  // The fake Restarters has a session on Saturday 5 December 2026.
+  const NOW = new Date("2026-12-04T10:00:00Z");
+  const END_OF_SESSION_DAY = Date.parse("2026-12-06T00:00:00Z");
+  const linkApp = () => createApp({
+    hubspot: () => hubspot as unknown as HubSpot,
+    pipelineId: () => "0",
+    restarters: () => restarters as unknown as Restarters,
+    syncConfig: () => ({groupId: "116", stageStatus: {}}),
+    verifyToken: async (token) => {
+      if (token !== "good") throw new Error("bad token");
+    },
+    now: () => NOW,
+    ticketKeySecret: () => "secret",
+  });
+  const session = (date = "2026-12-05") =>
+    `Session ${signSessionKey("secret", date)}`;
+
+  it("gives a signed-in host a link until the end of the session day",
+    async () => {
+      const res = await request(linkApp()).post("/api/session-link")
+        .set("Authorization", "Bearer good");
+      expect(res.status).toBe(200);
+      expect(res.body.expires).toBe(END_OF_SESSION_DAY);
+      expect(res.body.key).toMatch(/^261205\.[\w-]{16}$/);
+      expect(res.body.key).toBe(signSessionKey("secret", "2026-12-05"));
+      expect(res.body.session.date).toBe("2026-12-05");
+    });
+
+  it("gives no link when there's no session", async () => {
+    restarters.eventsBetween.mockResolvedValue([]);
+    const res = await request(linkApp()).post("/api/session-link")
+      .set("Authorization", "Bearer good");
+    expect(res.body.key).toBeNull();
+  });
+
+  it("opens the whole app", async () => {
+    const auth = session();
+    expect((await request(linkApp()).get("/api/tickets")
+      .set("Authorization", auth)).status).toBe(200);
+    expect((await request(linkApp()).patch(`/api/tickets/${TICKET.id}`)
+      .set("Authorization", auth)
+      .send({properties: {repair_notes: "x"}})).status).toBe(200);
+    expect((await request(linkApp()).post(`/api/tickets/${TICKET.id}/key`)
+      .set("Authorization", auth)).status).toBe(200);
+  });
+
+  it("can't make another session link", async () => {
+    const res = await request(linkApp()).post("/api/session-link")
+      .set("Authorization", session());
+    expect(res.status).toBe(403);
+  });
+
+  it("stops working after the session day", async () => {
+    const res = await request(linkApp()).get("/api/tickets")
+      .set("Authorization", session("2026-12-03"));
+    expect(res.status).toBe(401);
+    expect(res.body.error).toMatch(/expired/);
+  });
+
+  it("rejects a ticket key or an edited link", async () => {
+    const ticketKey = signTicketKey("secret", TICKET.id, NOW.getTime() + 1e6);
+    expect((await request(linkApp()).get("/api/tickets")
+      .set("Authorization", `Session ${ticketKey}`)).status).toBe(401);
+    const [, sig] = signSessionKey("secret", "2026-12-05").split(".");
+    const later = `261212.${sig}`;
+    expect((await request(linkApp()).get("/api/tickets")
+      .set("Authorization", `Session ${later}`)).status).toBe(401);
   });
 });
 
