@@ -34,6 +34,46 @@ export const verifyTicketKey = (
   return {ok: true, ticketId: id};
 };
 
+// Session links: shared with the fixers on WhatsApp instead of the
+// password. "session.<event id>.<expiry ms>.<signature>", signed with the
+// same secret, and works for the whole app until midnight at the end of
+// the session's day. The "session." prefix and the different payload mean
+// a ticket key can't pass as one, or the other way round.
+const sessionPayload = (eventId: string, expires: number) =>
+  `session.${eventId}.${expires}`;
+
+export const signSessionKey = (
+  secret: string, eventId: number | string, expires: number,
+) => {
+  const payload = sessionPayload(String(eventId), expires);
+  return `${payload}.${sign(secret, payload)}`;
+};
+
+export const verifySessionKey = (
+  secret: string,
+  key: string,
+  now: number,
+): {ok: true} | {ok: false; reason: "invalid" | "expired"} => {
+  const [prefix, eventId, expires, signature, ...rest] = key.split(".");
+  if (prefix !== "session" || !/^\d+$/.test(eventId ?? "") ||
+    !/^\d+$/.test(expires ?? "") || !signature || rest.length || !secret) {
+    return {ok: false, reason: "invalid"};
+  }
+  const expected = Buffer.from(
+    sign(secret, sessionPayload(eventId, Number(expires))));
+  const given = Buffer.from(signature);
+  if (given.length !== expected.length || !timingSafeEqual(given, expected)) {
+    return {ok: false, reason: "invalid"};
+  }
+  if (Number(expires) < now) return {ok: false, reason: "expired"};
+  return {ok: true};
+};
+
+// A session link opens everything except making more session links, so a
+// forwarded link can't be renewed for later sessions.
+export const sessionKeyAllows = (method: string, path: string) =>
+  !(method === "POST" && path === "/api/session-link");
+
 // What a ticket key may do: read the form's options, read, save and
 // resync its own ticket, and add or remove its attachments. Not the list,
 // other tickets, printing or removing the item from Restarters.

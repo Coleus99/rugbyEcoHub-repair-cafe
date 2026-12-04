@@ -7,6 +7,7 @@ import { formatDate } from "../lib/format";
 import { todayFor } from "../lib/done";
 import { rememberedFixer, rememberFixer } from "../lib/deviceFixer";
 import { useAuth } from "../lib/useAuth";
+import { useSessionKey } from "../lib/sessionLink";
 import { isImage, MAX_BYTES, prepareUpload } from "../lib/attachments";
 import { queueLabel } from "../lib/listTab";
 import FixerOptions from "./FixerOptions";
@@ -66,7 +67,9 @@ function TicketForm({ initial, meta, sessions }: { initial: Ticket; meta: Meta; 
   // instead of the form until they choose Edit. Open stages stay on the form.
   const [summary, setSummary] = useState<SyncResult | null>(null);
   // Not signed in: opened from a job sheet's QR code, for this ticket only.
-  const guest = !useAuth().user;
+  // Opened from a QR code: neither the password nor a session link.
+  const linkKey = useSessionKey();
+  const guest = !useAuth().user && !linkKey;
 
   const changes = changedProperties(ticket.properties, draft);
   const dirty = Object.keys(changes).length > 0;

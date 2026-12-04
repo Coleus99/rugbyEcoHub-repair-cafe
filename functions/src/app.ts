@@ -22,8 +22,11 @@ import {
 import {upcomingSessions, type UpcomingSession} from "./sessions";
 import {
   keyAllows,
+  sessionKeyAllows,
+  signSessionKey,
   signTicketKey,
   TICKET_KEY_HOURS,
+  verifySessionKey,
   verifyTicketKey,
 } from "./ticketKey";
 import {
@@ -236,10 +239,30 @@ export const createApp = (deps: AppDeps) => {
 
   const nowMs = () => (deps.now?.() ?? new Date()).getTime();
 
-  // Every /api route needs a valid Firebase ID token, or a ticket key from
-  // a job sheet's QR code, which only opens that one ticket.
+  // Every /api route needs a valid Firebase ID token, a session link
+  // shared with the fixers for the day, or a ticket key from a job sheet's
+  // QR code, which only opens that one ticket.
   app.use(async (req, res, next) => {
     const header = req.headers.authorization ?? "";
+    if (header.startsWith("Session ")) {
+      const check = verifySessionKey(
+        deps.ticketKeySecret?.() ?? "", header.slice(8), nowMs(),
+      );
+      if (!check.ok) {
+        res.status(401).json({error: check.reason === "expired" ?
+          "This session link has expired. Sign in with the password, " +
+          "or ask the host for today's link." :
+          "This session link isn't valid. Sign in with the password, " +
+          "or ask the host for today's link."});
+        return;
+      }
+      if (!sessionKeyAllows(req.method, req.path)) {
+        res.status(403).json({error: "Sign in with the password to do that."});
+        return;
+      }
+      next();
+      return;
+    }
     if (header.startsWith("Ticket ")) {
       const check = verifyTicketKey(
         deps.ticketKeySecret?.() ?? "", header.slice(7), nowMs(),
@@ -612,6 +635,25 @@ export const createApp = (deps: AppDeps) => {
     }
     const expires = nowMs() + TICKET_KEY_HOURS * 60 * 60 * 1000;
     res.json({key: signTicketKey(secret, id, expires), expires});
+  });
+
+  // The link for the host to share with the fixers on WhatsApp, so they
+  // don't need the password. It's for today's session, or the next one,
+  // and works until midnight at the end of that day. The same session
+  // always gets the same link. null if keys aren't set up or there's no
+  // session on Restarters.
+  app.post("/api/session-link", async (_req, res) => {
+    const secret = deps.ticketKeySecret?.() ?? "";
+    const {session} = await signUps(true);
+    if (!secret || !session) {
+      res.json({key: null, session});
+      return;
+    }
+    const next = new Date(`${session.date}T12:00:00Z`);
+    next.setUTCDate(next.getUTCDate() + 1);
+    const expires = londonMidnight(next.toISOString().slice(0, 10));
+    res.json({key: signSessionKey(secret, session.id, expires), expires,
+      session});
   });
 
   // Check a visitor in at reception, with or without printing a job sheet.

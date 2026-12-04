@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import logoUrl from "../assets/EcoHubRepairCafeUpdated.webp";
 import rsvpUrl from "../assets/restarters-rsvp.png";
@@ -9,6 +10,10 @@ import itemStartedUrl from "../assets/help/item-started.png";
 import repairDetailsUrl from "../assets/help/repair-details.png";
 import savedUrl from "../assets/help/saved.png";
 import { RESTARTERS_GROUP_INVITE, RESTARTERS_GROUP_PAGE } from "../lib/restartersLinks";
+import { getSessionLink, type Session } from "../lib/api";
+import { useAuth } from "../lib/useAuth";
+import { sessionLinkUrl } from "../lib/sessionLink";
+import { formatDate } from "../lib/format";
 
 // Booking a walk-in on the day: the form for the reception laptop, and a
 // sheet to print with a QR code to the same form.
@@ -64,7 +69,10 @@ function FixerHelp() {
     <>
       <div className="help-signin">
         <p>
-          <strong>Signing in:</strong> sign in to the app with <strong>repaircaferugby@gmail.com</strong>. The password is shared in the WhatsApp group.
+          <strong>Signing in:</strong> on the day, the host shares a link to the app in the WhatsApp group. Open it on your phone and you're in, with no password, until the end of that day.
+        </p>
+        <p>
+          No link? Sign in with <strong>repaircaferugby@gmail.com</strong> and the password. Ask the host for it.
         </p>
         <p>Restarters has a separate login, which is optional. See step 3 below.</p>
       </div>
@@ -72,7 +80,7 @@ function FixerHelp() {
       <h2>Before the session</h2>
       <ol>
         <li>
-          Sign in with the shared password and choose your name. If you're not on the list for the session yet, press <strong>I'm coming</strong>. The hosts can see who's coming, and your name goes to the top of the fixer lists.
+          Open the app from the host's link, or sign in with the password, and choose your name. If you're not on the list for the session yet, press <strong>I'm coming</strong>. The hosts can see who's coming, and your name goes to the top of the fixer lists.
           <Shot src={whoNotComingYetUrl} alt="Who's using this device, with a name chosen and the I'm here today button" narrow />
         </li>
         <li>
@@ -103,7 +111,7 @@ function FixerHelp() {
       <h2>On the day</h2>
       <ol>
         <li>
-          Sign in and choose your name. If you didn't say you were coming, press <strong>I'm here today</strong>.
+          Open the app from today's link in the WhatsApp group and choose your name. If you didn't say you were coming, press <strong>I'm here today</strong>.
         </li>
         <li>
           The <strong>Repairs</strong> tab shows the items the host has assigned to you. You can tell items apart by the queue number from the whiteboard, the item and the customer's first name, or the reference: the last 5 digits of the ticket number in the customer's confirmation email (for example #85680). Search finds any of these.
@@ -151,9 +159,13 @@ function HostHelp() {
           </a>{" "}
           on Restarters. They drop out of "Coming to the session" in the app within 10 minutes, or straight away after pressing Refresh.
         </li>
+        <li>
+          Share the session link in the fixers' WhatsApp group. It opens the app without the password, until midnight at the end of the session day.
+          <SessionLinkBox />
+        </li>
       </ol>
 
-      <h2>When people arrive</h2>
+      <h2>When customers arrive</h2>
       <ol>
         <li>
           Find their booking on <strong>Host check in</strong>. Today's bookings are at the top. Search by name, item or reference if you can't see it.
@@ -186,5 +198,65 @@ function HostHelp() {
         </li>
       </ol>
     </>
+  );
+}
+
+// The session link for the host to copy into WhatsApp. Only someone signed
+// in with the password can make one, so a link can't be used to make more.
+function SessionLinkBox() {
+  const { user, loading } = useAuth();
+  const [link, setLink] = useState<{ url: string | null; session: Session | null; error?: string }>();
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    getSessionLink().then(
+      ({ key, session }) => !cancelled && setLink({ url: key ? sessionLinkUrl(key) : null, session }),
+      (err: Error) => !cancelled && setLink({ url: null, session: null, error: err.message }),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  if (loading) return null;
+  if (!user) {
+    return (
+      <p className="session-link muted">
+        <Link to="/login" state={{ from: { pathname: "/help", search: "?for=host" } }}>
+          Sign in with the password
+        </Link>{" "}
+        to see the link here.
+      </p>
+    );
+  }
+  if (!link) return <p className="session-link muted">Getting the link…</p>;
+  if (link.error) return <p className="session-link error" role="alert">{link.error}</p>;
+  if (!link.url) {
+    return <p className="session-link muted">{link.session ? "Session links aren't set up on this site." : "There's no upcoming session on Restarters yet, so there's no link."}</p>;
+  }
+  const url = link.url;
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard blocked: the box is selectable instead.
+    }
+  };
+
+  return (
+    <div className="session-link">
+      {link.session && <p className="muted">For the session on {formatDate(link.session.date)}.</p>}
+      <div className="session-link-row">
+        <input type="text" readOnly value={url} aria-label="Session link" onFocus={(e) => e.currentTarget.select()} />
+        <button type="button" onClick={copy}>
+          {copied ? "Copied" : "Copy"}
+        </button>
+      </div>
+    </div>
   );
 }
