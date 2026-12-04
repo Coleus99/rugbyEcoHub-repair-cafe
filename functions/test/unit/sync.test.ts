@@ -3,6 +3,7 @@ import type {HubSpot, Ticket} from "../../src/hubspot";
 import {RestartersError, type Restarters} from "../../src/restarters";
 import {
   parseStageStatus,
+  PRACTICE_NOTE,
   removeFromRestarters,
   syncTicket,
   toDevice,
@@ -242,6 +243,33 @@ describe("syncTicket", () => {
     expect(result.status).toBe("Error");
     expect(result).toHaveProperty("error",
       expect.stringContaining("device 555"));
+  });
+});
+
+describe("practice site", () => {
+  it("checks the item but doesn't send it", async () => {
+    deps.config = {...deps.config, practice: true};
+    const result = await syncTicket(deps, repaired());
+    expect(result).toEqual({status: "Practice", note: PRACTICE_NOTE});
+    expect(restarters.createDevice).not.toHaveBeenCalled();
+    expect(hubspot.updateTicket).toHaveBeenCalledWith("100", {
+      restarters_sync_status: "Not synced",
+      restarters_sync_error: PRACTICE_NOTE,
+    });
+  });
+
+  it("still reports problems a fixer can fix", async () => {
+    deps.config = {...deps.config, practice: true};
+    const result = await syncTicket(deps,
+      repaired({restarters_category: null}));
+    expect(result).toEqual({status: "Error", error: "Choose a category."});
+  });
+
+  it("doesn't delete from Restarters", async () => {
+    deps.config = {...deps.config, practice: true};
+    await removeFromRestarters(deps, repaired({restarters_device_id: "555"}));
+    expect(restarters.deleteDevice).not.toHaveBeenCalled();
+    expect(hubspot.updateTicket).toHaveBeenCalled();
   });
 });
 

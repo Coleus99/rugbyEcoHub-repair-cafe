@@ -18,7 +18,13 @@ export type SyncConfig = {
   // Dev only: log everything against one test event instead of looking up
   // the event for the day.
   eventIdOverride?: string;
+  // Practice (dev) site: check the item would be accepted, but never send
+  // it. The ticket is marked Not synced with PRACTICE_NOTE.
+  practice?: boolean;
 };
+
+export const PRACTICE_NOTE =
+  "Practice site: not sent to Restarters. The live site would send it.";
 
 export type SyncDeps = {
   hubspot: HubSpot;
@@ -32,7 +38,8 @@ export type SyncDeps = {
 export type SyncResult =
   | {status: "Synced"; deviceId: number; eventId: number}
   | {status: "Error"; error: string}
-  | {status: "Skipped"};
+  | {status: "Skipped"}
+  | {status: "Practice"; note: string};
 
 // Restarters' two Misc categories (powered, unpowered).
 const MISC_CATEGORIES = ["46", "50"];
@@ -159,6 +166,14 @@ export const syncTicket = async (
     );
     itemType = fields.item_type ?? "";
 
+    if (deps.config.practice) {
+      await recordOnTicket(deps, ticket.id, {
+        restarters_sync_status: "Not synced",
+        restarters_sync_error: PRACTICE_NOTE,
+      });
+      return {status: "Practice", note: PRACTICE_NOTE};
+    }
+
     if (deviceId) {
       try {
         await deps.restarters.updateDevice(deviceId, fields);
@@ -210,7 +225,7 @@ export const syncTicket = async (
 // creates a fresh record.
 export const removeFromRestarters = async (deps: SyncDeps, ticket: Ticket) => {
   const deviceId = Number(ticket.properties.restarters_device_id);
-  if (deviceId) {
+  if (deviceId && !deps.config.practice) {
     try {
       await deps.restarters.deleteDevice(deviceId);
     } catch (err) {

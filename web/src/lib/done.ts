@@ -54,3 +54,7 @@ export function doneView(completed: Ticket[], followUps: Ticket[], stages: Stage
     syncable: session.length,
   };
 }
+
+// Today in the UK, as YYYY-MM-DD. The practice site pretends it's the day of
+// the next session, so volunteers see what they'd see on the day.
+export const todayFor = (meta: { practiceDate?: string | null } | undefined) => meta?.practiceDate || ukDay(new Date().toISOString());

@@ -13,6 +13,7 @@
     "test:sandbox": "vitest run test/sandbox",
     "test:emulator": "vitest run test/emulator",
     "seed:sandbox": "node scripts/seed-sandbox.mjs",
+    "seed:demo": "node scripts/seed-demo.mjs",
     "test:restarters": "vitest run test/restarters"
   },
   "engines": {

@@ -4,6 +4,7 @@ import { signInWithEmailAndPassword } from "firebase/auth";
 import { FirebaseError } from "firebase/app";
 import { auth } from "../lib/firebase";
 import { useAuth } from "../lib/useAuth";
+import { askWhoAfterSignIn } from "../lib/askWho";
 
 // Turn Firebase error codes into messages volunteers can act on.
 function friendlyError(err: unknown): string {
@@ -48,6 +49,7 @@ function Login() {
     setSubmitting(true);
     try {
       await signInWithEmailAndPassword(auth, SHARED_EMAIL, password);
+      askWhoAfterSignIn();
       // AuthProvider picks up the new user via onAuthStateChanged.
       navigate(destination, { replace: true });
     } catch (err) {

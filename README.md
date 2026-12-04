@@ -87,8 +87,10 @@ The live portal already has a repair form that creates tickets. The new form kee
 | Spare parts | `repair_spare_parts` | `spare_parts` | **New** |
 | Next steps | `repair_next_steps` | `next_steps` | **New** |
 | Barrier | `repair_barrier` | `barrier` | **New** |
-| Fixer | `repair_fixer` (dropdown, current fixer) and `repair_fixers` (text, everyone assigned so far, added to by the app) | none | **New** (sandbox 8 November 2026, via `api/hubspot/create-fixer-properties.bru`). Add or remove fixers by editing the `repair_fixer` options in HubSpot. No code change is needed. Each device remembers the last fixer saved on it (browser storage only) and fills it in on a ticket with no fixer as soon as another field is edited (not on open, so viewing or printing changes nothing). |
-| Job sheet printed | `repair_printed_at` (date and time) | none | **New** (sandbox 9 November 2026, via `api/hubspot/create-printed-property.bru`). Set by the app the first time the job sheet is printed. Reprints keep the first time. See [Check-in](#check-in-printing-the-job-sheet). |
+| Fixer | `repair_fixer` (dropdown, current fixer) and `repair_fixers` (text, everyone assigned so far, added to by the app) | none | **New** (sandbox 8 November 2026, via `api/hubspot/create-fixer-properties.bru`). Fixer lists show the volunteers confirmed on Restarters for today's session (or the next one) first, then the HubSpot options. Saving a signed-up volunteer who isn't an option yet adds them to the options. A HubSpot option like "Martin B" is matched to "Martin Bryant" on Restarters, so the existing option is used. Other fixers are still added by editing the `repair_fixer` options in HubSpot. The device's chosen name (browser storage only) drives Only mine and Take it, and is filled in on a ticket with no fixer as soon as another field is edited (not on open, so viewing or printing changes nothing). |
+| Fixer attachments | `repair_item_fixer_attachments` (file, HubSpot file ids separated by `;`) | none | **New** (sandbox 21 November 2026, made in the HubSpot UI). Optional photos or PDFs added on the ticket page. They upload straight away, separately from Save, as private files in the file manager under `/repair-cafe/fixer-attachments/<ticket id>`. Photos are shrunk to 2000px on the long side first. Limit 10 MB and 10 files a ticket. Remove takes the file off the ticket but leaves it in the file manager. Not sent to Restarters. Needs the key's `files` scope. |
+| Checked in | `repair_checked_in_at` (date and time) and `repair_queue_number` (number) | none | **New** (sandbox 22 November 2026, via `api/hubspot/create-checkin-properties.bru`). Set by the app at check-in. The number is the place in that day's queue and restarts at 1 each session. See [Check-in](#check-in-queue-number-and-optional-job-sheet). |
+| Job sheet printed | `repair_printed_at` (date and time) | none | **New** (sandbox 9 November 2026, via `api/hubspot/create-printed-property.bru`). Set by the app the first time the job sheet is printed. Reprints keep the first time. See [Check-in](#check-in-queue-number-and-optional-job-sheet). |
 | Restarters ids | `restarters_device_id`, `restarters_event_id` | returned `id`, `eventid` | **New** |
 | Sync status | `restarters_sync_status`, `restarters_sync_error` | none | **New** (sandbox 8 November 2026, via `api/hubspot/create-sync-properties.bru`). Set by the app. Options: Not synced, Synced, Error. |
 
@@ -134,15 +136,16 @@ The app lists tickets in the Open stages and reads stage names and open/closed f
 
 Do these in order. Steps 1 to 5 are in HubSpot and Firebase, not code.
 
-1. **Live HubSpot key.** Create the service key in the live portal with ticket read/write, `crm.objects.contacts.read`, `crm.schemas.tickets.write` (to create the properties) and forms read.
-2. **Live properties.** Run the Bruno requests against live: `create-ticket-property-group`, `create-ticket-properties`, `create-sync-properties`, `create-fixer-properties` and `create-printed-property`. Relabel the old properties as "Legacy: …".
+1. **Live HubSpot key.** Create the service key in the live portal with ticket read/write, `crm.objects.contacts.read`, `crm.schemas.tickets.write` (to create the properties), `files` (for fixer attachments) and forms read. The sandbox key needs `files` added too.
+2. **Live properties.** Run the Bruno requests against live: `create-ticket-property-group`, `create-ticket-properties`, `create-sync-properties`, `create-fixer-properties`, `create-printed-property` and `create-checkin-properties`. Create `repair_item_fixer_attachments` in the `repair_cafe_info` group as a File property, as in the sandbox. Relabel the old properties as "Legacy: …".
 3. **Live pipeline.** Set up the stages to match the sandbox (New, In Progress, Needs follow-up, Repaired, Can't repair, Won't repair, No show), with Repaired, Can't repair, Won't repair and No show marked **Closed**. Point both booking forms (online and in-person) at it.
 4. **Firebase prod project.** Upgrade `repair-cafe-prod` to Blaze with a budget alert. Give its default compute service account the Cloud Build role (see [Local development](#local-development), as for dev). Turn on Email/Password sign-in and add the user `repaircaferugby@gmail.com`.
 5. **Secrets:** `firebase functions:secrets:set HUBSPOT_TOKEN --project prod`, then the same for `RESTARTERS_TOKEN`. `QR_SIGNING_KEY` is created by `npm run deploy:prod` the first time.
-6. **Config.** Create `functions/.env.repair-cafe-prod` with `HUBSPOT_PIPELINE_ID`, `RESTARTERS_STAGE_STATUS` and `ALLOWED_EMAILS` using the live stage ids. Leave out `RESTARTERS_EVENT_ID` so items go on the real session. The live ids can be read with Bruno's pipeline request once the live key is in `api/.env`.
+6. **Config.** Create `functions/.env.repair-cafe-prod` with `HUBSPOT_PIPELINE_ID`, `RESTARTERS_STAGE_STATUS` and `ALLOWED_EMAILS` using the live stage ids. Leave out `RESTARTERS_EVENT_ID` so items go on the real session, and keep `RESTARTERS_PRACTICE=false`. The live ids can be read with Bruno's pipeline request once the live key is in `api/.env`.
 7. **Deploy:** `npm run deploy:prod`.
 8. **Custom domain.** In the prod project, Hosting → Add custom domain → `repair.rugbyecohub.org`, then add the DNS records it gives at whoever manages rugbyecohub.org. Check the domain is listed under Authentication → Settings → Authorized domains. Job sheet QR codes use the address the page was opened on, so print from the new domain once it's live.
 9. **Check:** sign in at `repair.rugbyecohub.org`, open a real ticket, print it, scan the QR code on a phone, then sync one item and check it appears on that session's Restarters event.
+10. **Front desk.** Ask fixers to press I'm coming in the app before each session (or RSVP on Restarters), so they're at the top of the fixer lists. Put a whiteboard by the desk with columns for number, item and fixer.
 
 ## Local development
 
@@ -183,6 +186,7 @@ npm --prefix web run dev
 
 | `npm --prefix functions run test:restarters` | Creates, updates and deletes one device on the test event. **Live Restarters**, so run it rarely. | `RESTARTERS_TOKEN` |
 | `npm --prefix functions run seed:sandbox` | Not a test. Submits 10 example bookings through the real booking form and moves some along. Skips ones that exist. | Sandbox token |
+| `npm --prefix functions run seed:demo` | Not a test. Practice tickets for sharing the dev site: see [Practice site](#practice-site-for-volunteers). Shows what it would do. Add `-- --apply` to do it. | Sandbox token, `RESTARTERS_TOKEN` (read only) |
 
 The sandbox and emulator tests use ticket `448850507989`. If it's deleted, set `TEST_TICKET_ID`. Only `test:restarters` calls Restarters. The sandbox test's first-name check needs the HubSpot key to have `crm.objects.contacts.read`.
 
@@ -298,27 +302,47 @@ Searching the Done tab covers everything completed in the last 90 days (`GET /ap
 
 If someone brings an item back later, it's booked as a new repair. That's fine for the stats, since it's been saved from landfill twice. Email search isn't supported, on purpose, to keep contact details out of the app.
 
-### Check-in: printing the job sheet
+### Check-in: queue number and optional job sheet
 
-Reception prints a job sheet when someone arrives, and that print is the check-in. The app records the first print time in `repair_printed_at` after the print dialog closes (from the Print button or Ctrl/Cmd+P). Cancelling the dialog still counts, because browsers don't say whether the page was actually printed.
+Printing was the slowest part of the front desk at the 21 November test, and the printer needed a restart once. So printing is optional. Reception presses **Check in** when someone arrives (`POST /api/tickets/:id/checkin`). That sets `repair_checked_in_at` and gives the item the next number in today's queue, which the host writes on the whiteboard and tells the visitor. The number restarts at 1 each day because it counts only that day's check-ins. It stays on the ticket, so it's always read with the check-in date: the app shows "7" for today and "No. 7 · Sat 21 Nov" for an earlier session. Two hosts checking in during the same second could get the same number. That's rare, and the whiteboard sorts it out.
+
+Printing a job sheet still works and also checks in. The Print button checks in first, so the number is on the sheet, then opens the print dialog. Ctrl/Cmd+P checks in when the dialog closes, so that sheet has no number. Cancelling the dialog still counts, because browsers don't say whether the page was actually printed. The first print also sets `repair_printed_at`. Tickets printed before check-in existed count as checked in.
 
 The list has three tabs:
 
-- **To print**, for reception, in two groups:
-  - **Today:** new bookings with no print time for today or earlier, or with no date (in-person bookings), plus returning "More time needed" items booked for today or earlier. Anything still here at the end of the session is a no-show.
+- **Check in**, for reception, in two groups:
+  - **Today:** bookings not yet checked in for today or earlier, or with no date (in-person bookings), plus returning "More time needed" items booked for today or earlier. Anything still here at the end of the session is a no-show.
   - **Upcoming sessions:** the same for later sessions, soonest first, so someone who turns up early is still found. Returning items with no session chosen come last, as "Back on TBC".
 
-  Returning items are labelled Returning and have Reprint. Reprinting one checks it back in: it moves to New with no fixer and shows on Repairs as "Assign fixer", the same as a new arrival. "Worked on by" keeps the earlier fixers.
-- **Repairs**, for fixers. Everything else that's open, grouped by stage, apart from returning "More time needed" items, which wait on To print. Cards say Reprint rather than Print. Each card has a fixer dropdown ("Assign fixer" when there's none, "Unassigned" to clear one), so the host can assign items without opening them. Picking a name saves straight away. An item still at New moves to In Progress at the same time, and choosing Unassigned moves an In Progress item back to New. The assignment is added to "Worked on by" like any other.
+  Each card has a tick box, **Check in**, and Print sheet. Tick several to use **Check in selected** or **Print selected** (one A4 page each). Returning items are labelled Returning. Checking one in gives it a new number, moves it to New with no fixer, and shows it on Repairs like a new arrival. "Worked on by" keeps the earlier fixers.
+- **Repairs**, for fixers. Everything else that's open, grouped by stage, with today's queue first in number order. Each card has a fixer dropdown ("Assign fixer" when there's none, "Unassigned" to clear one). If the device knows who's using it (**Logged in as** in the header), unassigned cards also have **Take it**, and **Only mine** shows just that fixer's items. Picking a name saves straight away. An item still at New moves to In Progress at the same time, and choosing Unassigned moves an In Progress item back to New. The assignment is added to "Worked on by" like any other.
 - **Done**, for checking a session reached Restarters. One list under "Latest session, Sat 21 Nov (8 of 9 on Restarters)", with Repaired first, then a "Not repaired" heading with each other stage as a subheading in board order: Needs follow-up (outside the repair cafe), Can't repair, Won't repair, No show. Needs follow-up items marked "Professional help" or "Do it yourself" are here whatever their date, showing their next step, since the cafe has finished with them. The latest session is group 116's most recent Restarters event up to today, returned with the completed list. Anything completed on or after its date counts as part of it. If Restarters can't be reached, it falls back to the most recent day anything was completed. Sync errors from any day are included. Items whose sync failed stay in their stage group with a "Sync error" label and the reason. When there are any, the tab says "Done (9) · 3 errors", and a row at the top says "3 errors: these items haven't synced to Restarters" with a "Show only errors" checkbox. Searching covers everything completed in the last 90 days. Won't repair and No show don't sync, so they aren't counted.
+
+Search also finds an item by its queue number ("7" or "No.7").
 
 On the ticket page, Status and Fixer are the first row of the Repair group, so a fixer picking an item up sets both together, and the outcome sits right above the repair write-up.
 
-A ticket moved past New counts as checked in even if its sheet was never printed, so fixers can't lose it. Each device remembers its last tab in browser storage, so the reception laptop opens on To print and the fixers' tablets on Repairs. This replaced an earlier idea of disabling the Print button after use with a "print again" link.
+A ticket moved past New counts as checked in even if nobody pressed Check in, so fixers can't lose it. The list opens on **Host check in** for a host and **Repairs** for everyone else. A host is someone whose role on the session's Restarters event is Host (role 3). A tab picked by hand is kept for the rest of the visit (session storage), so opening a ticket and coming back stays on it. Only mine starts ticked, and unticking it is remembered on the device.
 
-If the repair cafe goes paperless later, check-in still needs something printed: a small label (e.g. a Dymo label) with the short reference, and perhaps the QR code, to stick on the item. The same rule then applies to the label. Printing it sets `repair_printed_at` and moves the ticket to Repairs, so the tabs don't change. Fixers would write the repair up in the app instead of on the sheet. A label page would be a new print layout alongside the A4 sheet, sized to the label roll.
+Fixers all use the shared password and don't need a Restarters account. The app reads three lists from Restarters with the host token: the volunteers confirmed for today's session (or the next one), with their role on it, from `GET /api/events/{id}/volunteers`, and the group's members with an account, from `GET /api/v2/groups/{id}/volunteers`. Only names, Restarters user ids and the host role are kept, not emails. These are merged with HubSpot's Fixer options, each person once, using the HubSpot name where one matches.
 
-The booking confirmation email doesn't include the reference. It says to report to reception for a ticket number, so the printed sheet is the first time the visitor sees it. Suggested wording for the email in HubSpot: "When you arrive, please go to reception. We'll print a job sheet for your item and give you its 5-digit ticket number." The reference is the last 5 digits of the HubSpot ticket id, so it's digits, not letters.
+The lists are ordered for what they're used for:
+- **Picking your own name** (the sign-in question): people with a Restarters account first, so they're easy to find and others are nudged to join, then everyone else. Each part alphabetical.
+- **Giving a ticket a fixer**: people coming to the session first, then everyone else, so someone who's here but hasn't said so can still be given an item.
+
+Straight after signing in, and on any visit where the device doesn't know who's using it, a **Who's using this device?** box asks for a name, with this device's last choice already picked. If that person isn't on the session's list yet, **I'm coming** (**I'm here today** on the day) adds them to the Restarters event with `PUT /api/events/{id}/volunteers`: under their account if they're a group member, otherwise by name only. Restarters doesn't check for repeats, so the app re-reads the list first and does nothing if they're on it. Anyone without an account also gets a link to join the group, for session emails. It's optional. Skip doesn't ask again until the next visit. The header shows **Logged in as** with the name, which reopens the question to switch person, and **Sign out**, which also forgets the name so the next person on the device is asked.
+
+Tested on 29 November 2026 against the test event (19168): a form-encoded PUT with `full_name` added a confirmed volunteer with role 4. The entry "App Test" was left there, since the API can't remove event volunteers.
+
+**Help** in the header opens `/help`, a public page explaining the process for fixers. Its wording is a placeholder.
+
+### Practice site for volunteers
+
+The dev site (`repair-cafe-dev`, HubSpot sandbox) can be shared with volunteers to try the app. `RESTARTERS_PRACTICE=true` in `functions/.env.repair-cafe-dev` makes Restarters read only: sign-ups and sessions are still read, so people see their own names, but nothing is created, changed or deleted there. I'm coming is kept in the server's memory instead, so it lasts until the function restarts. Saving a finished repair still checks it the way a real sync would (category, item type and so on), then marks it Not synced with "Practice site: not sent to Restarters". It also pretends it's the day of the next session on Restarters, at the real time of day, so volunteers see what they'll see on the day: bookings for that session are under Today on Check in, check-ins get that day's next number, and finished items close on that day and show on Done. A yellow banner says which day it's set to.
+
+To set up practice items, run `npm --prefix functions run seed:demo` to check what it will do, then again with `-- --apply`. It gives each volunteer confirmed on Restarters for the last or next session an item In Progress, adds three checked-in items with nobody assigned (for Take it) and four bookings for the next session waiting on Check in. `--fixers "Mark H,Sarah G"` gives these people an item too, for example the fixers on the last session's live tickets. Customers get a made-up first name only if the key can write contacts. It refuses to run unless the HubSpot key is for the sandbox portal. Run it again after more people sign up: existing items are skipped. There's no reset button, because one person resetting would pull items from under everyone else trying it at the same time. To start again, delete the practice tickets in the sandbox and re-run.
+
+The booking confirmation email doesn't include the reference. Suggested wording for the email in HubSpot: "When you arrive, please go to reception, where we'll give you a number for the queue."
 
 ### Closing after the session: dated to the session
 

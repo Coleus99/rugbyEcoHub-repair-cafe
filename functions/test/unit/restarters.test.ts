@@ -1,6 +1,9 @@
+import {readFileSync} from "node:fs";
+import {resolve} from "node:path";
 import {describe, expect, it, vi} from "vitest";
 import {
   createRestarters,
+  readOnlyRestarters,
   londonDate,
   RestartersError,
 } from "../../src/restarters";
@@ -8,7 +11,67 @@ import {
 const respond = (status: number, body: unknown) =>
   vi.fn<typeof fetch>(async () => Response.json(body, {status}));
 
+// Shape saved from the real API on 22 November 2026, with made-up people.
+const VOLUNTEERS = JSON.parse(readFileSync(resolve(__dirname,
+  "../../../docs/restarters_api/getEventVolunteersResponse.json"), "utf8"));
+
 describe("Restarters client", () => {
+  it("lists confirmed volunteers' names and hosts, from the older route",
+    async () => {
+      const fetchFn = respond(200, VOLUNTEERS);
+      const restarters = createRestarters("tok", fetchFn);
+
+      const names = await restarters.eventVolunteers(19169);
+
+      // role 3 is Host on Restarters, 4 is Restarter.
+      expect(names).toEqual([
+        {name: "Alex Example", host: true},
+        {name: "Sam Sample", host: true},
+        {name: "Jo Walkin", host: false},
+      ]);
+      expect(fetchFn.mock.calls[0][0])
+        .toBe("https://restarters.net/api/events/19169/volunteers?api_token=tok");
+    });
+
+  it("lists group members with accounts, names and ids only", async () => {
+    const fetchFn = respond(200, {data: [
+      {id: 1, user: 768, group: 116, name: "Martin Bryant", host: true},
+      {id: 2, user: null, group: 116, name: "No Account", host: false},
+    ]});
+    const members = await createRestarters("tok", fetchFn).groupMembers("116");
+    expect(members).toEqual([{user: 768, name: "Martin Bryant", host: true}]);
+    expect(fetchFn.mock.calls[0][0]).toBe(
+      "https://restarters.net/api/v2/groups/116/volunteers?api_token=tok");
+  });
+
+  it("adds an event volunteer by user id or name, not multipart",
+    async () => {
+      const fetchFn = respond(200, {success: true});
+      const restarters = createRestarters("tok", fetchFn);
+      await restarters.addEventVolunteer(19170, {user: 768});
+      await restarters.addEventVolunteer(19170, {fullName: "Jo Walkin"});
+
+      const [url, init] = fetchFn.mock.calls[0];
+      expect(url).toBe(
+        "https://restarters.net/api/events/19170/volunteers?api_token=tok");
+      expect(init?.method).toBe("PUT");
+      expect(init?.body).toBeInstanceOf(URLSearchParams);
+      expect(String(init?.body)).toBe("user=768");
+      expect(String(fetchFn.mock.calls[1][1]?.body))
+        .toBe("full_name=Jo+Walkin");
+    });
+
+  it("never writes when read only (practice site)", async () => {
+    const fetchFn = respond(200, {id: 1});
+    const restarters = readOnlyRestarters(createRestarters("tok", fetchFn));
+
+    await expect(restarters.createDevice({eventid: "1"})).rejects.toThrow();
+    await expect(restarters.updateDevice(1, {})).rejects.toThrow();
+    await expect(restarters.deleteDevice(1)).rejects.toThrow();
+    await expect(restarters.addEventVolunteer(1, {user: 2})).rejects.toThrow();
+    expect(fetchFn).not.toHaveBeenCalled();
+  });
+
   it("creates a device with multipart and returns the top-level id",
     async () => {
       const fetchFn = respond(200, {id: 253142, device: {}, stats: {}});
