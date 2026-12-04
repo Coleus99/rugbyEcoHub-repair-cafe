@@ -741,8 +741,8 @@ describe("session links", () => {
     now: () => NOW,
     ticketKeySecret: () => "secret",
   });
-  const session = (expires = END_OF_SESSION_DAY) =>
-    `Session ${signSessionKey("secret", 19170, expires)}`;
+  const session = (date = "2026-12-05") =>
+    `Session ${signSessionKey("secret", date)}`;
 
   it("gives a signed-in host a link until the end of the session day",
     async () => {
@@ -750,8 +750,8 @@ describe("session links", () => {
         .set("Authorization", "Bearer good");
       expect(res.status).toBe(200);
       expect(res.body.expires).toBe(END_OF_SESSION_DAY);
-      expect(res.body.key).toBe(
-        signSessionKey("secret", 19170, END_OF_SESSION_DAY));
+      expect(res.body.key).toMatch(/^261205\.[\w-]{16}$/);
+      expect(res.body.key).toBe(signSessionKey("secret", "2026-12-05"));
       expect(res.body.session.date).toBe("2026-12-05");
     });
 
@@ -781,7 +781,7 @@ describe("session links", () => {
 
   it("stops working after the session day", async () => {
     const res = await request(linkApp()).get("/api/tickets")
-      .set("Authorization", session(NOW.getTime() - 1));
+      .set("Authorization", session("2026-12-03"));
     expect(res.status).toBe(401);
     expect(res.body.error).toMatch(/expired/);
   });
@@ -790,9 +790,8 @@ describe("session links", () => {
     const ticketKey = signTicketKey("secret", TICKET.id, NOW.getTime() + 1e6);
     expect((await request(linkApp()).get("/api/tickets")
       .set("Authorization", `Session ${ticketKey}`)).status).toBe(401);
-    const [, , , sig] = signSessionKey("secret", 19170, END_OF_SESSION_DAY)
-      .split(".");
-    const later = `session.19170.${NOW.getTime() + 9e9}.${sig}`;
+    const [, sig] = signSessionKey("secret", "2026-12-05").split(".");
+    const later = `261212.${sig}`;
     expect((await request(linkApp()).get("/api/tickets")
       .set("Authorization", `Session ${later}`)).status).toBe(401);
   });

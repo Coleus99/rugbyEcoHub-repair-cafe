@@ -372,9 +372,10 @@ When a job sheet is printed, the server issues a ticket key (`POST /api/tickets/
 
 ### Session links open the app for the day without the password
 
-The hosts' Help tab shows a link to copy into the fixers' WhatsApp group (`POST /api/session-link`, password sign-in only). It's `/?session=<key>`, for today's session or the next one on Restarters, and opens the whole app until midnight (UK time) at the end of that session's day. The same session always gets the same link, so it can be shared the week before.
+The hosts' Help tab shows a link to copy into the fixers' WhatsApp group (`POST /api/session-link`, password sign-in only). It's `/s/<key>`, for today's session or the next one on Restarters, and opens the whole app until midnight (UK time) at the end of that session's day. The same session always gets the same link, so it can be shared the week before.
 
-- The key is `session.<Restarters event id>.<expiry>.<signature>`, signed with the same `QR_SIGNING_KEY`. Changing the event or expiry breaks the signature, and a ticket key can't be used as one.
+- The key is `<YYMMDD>.<signature>`, e.g. `261205.Ab3dEfGhIjKlMnOp`, kept short so it's tidy in WhatsApp. The signature is the first 16 characters (96 bits) of an HMAC-SHA256 of `session.<YYMMDD>` with the same `QR_SIGNING_KEY`. That's far too many to guess, since every guess is a request to the server. Changing the date breaks the signature, and a ticket key can't be used as one.
+- WhatsApp can't show link text in place of a URL, but it shows a preview card with the title and description from `web/index.html`.
 - It allows everything a password sign-in does, except making more session links, so a forwarded link can't be renewed for later sessions.
 - The browser keeps it in local storage, so reopening the app later that day still works, and removes it from the address bar. Sign out forgets it.
 - Anyone the link is forwarded to can use the app until it runs out. Rotating `QR_SIGNING_KEY` stops every link and QR code at once.

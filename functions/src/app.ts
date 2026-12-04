@@ -23,6 +23,7 @@ import {upcomingSessions, type UpcomingSession} from "./sessions";
 import {
   keyAllows,
   sessionKeyAllows,
+  sessionKeyExpires,
   signSessionKey,
   signTicketKey,
   TICKET_KEY_HOURS,
@@ -649,11 +650,8 @@ export const createApp = (deps: AppDeps) => {
       res.json({key: null, session});
       return;
     }
-    const next = new Date(`${session.date}T12:00:00Z`);
-    next.setUTCDate(next.getUTCDate() + 1);
-    const expires = londonMidnight(next.toISOString().slice(0, 10));
-    res.json({key: signSessionKey(secret, session.id, expires), expires,
-      session});
+    const key = signSessionKey(secret, session.date);
+    res.json({key, expires: sessionKeyExpires(key.split(".")[0]), session});
   });
 
   // Check a visitor in at reception, with or without printing a job sheet.

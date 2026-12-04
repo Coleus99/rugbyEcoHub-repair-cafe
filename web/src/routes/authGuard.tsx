@@ -1,4 +1,4 @@
-import { Navigate, Outlet, useLocation } from "react-router";
+import { Navigate, Outlet, useLocation, useParams } from "react-router";
 import { useAuth } from "../lib/useAuth";
 import { setActiveKey, storeTicketKey, ticketKeyFor } from "../lib/ticketKey";
 import { storeSessionKey, useSessionKey } from "../lib/sessionLink";
@@ -16,20 +16,6 @@ export function RequireAuth() {
   if (loading) return <p>Loading…</p>;
 
   const params = new URLSearchParams(location.search);
-
-  // A session link from WhatsApp (/?session=...) opens the whole app for
-  // the day without the password. Keep the key in this browser, ask who's
-  // using the phone, then drop it from the address.
-  const urlSession = params.get("session");
-  if (urlSession) {
-    if (!user) {
-      storeSessionKey(urlSession);
-      askWhoAfterSignIn();
-    }
-    params.delete("session");
-    const rest = params.toString();
-    return <Navigate to={location.pathname + (rest ? `?${rest}` : "")} replace />;
-  }
 
   // A QR code link (/tickets/123?key=...) opens that one ticket without
   // signing in. Keep the key for this tab, then drop it from the address.
@@ -50,4 +36,18 @@ export function RequireAuth() {
   // Send them to login, remembering where they were going
   // (e.g. a ticket whose QR code has expired).
   return <Navigate to="/login" replace state={{ from: location }} />;
+}
+
+// A session link from WhatsApp (/s/<key>) opens the whole app for the day
+// without the password. Keep the key in this browser, ask who's using the
+// phone, then go to the app, which drops the key from the address.
+export function OpenSessionLink() {
+  const { user, loading } = useAuth();
+  const { key } = useParams();
+  if (loading) return <p>Loading…</p>;
+  if (!user && key) {
+    storeSessionKey(key);
+    askWhoAfterSignIn();
+  }
+  return <Navigate to="/" replace />;
 }
