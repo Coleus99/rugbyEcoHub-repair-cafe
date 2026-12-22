@@ -260,6 +260,7 @@ Keep the risk down while it's shared:
 - The API also only accepts the accounts listed in `ALLOWED_EMAILS` (in `functions/.env.<project id>`, default `repaircaferugby@gmail.com`). If sign-up is ever switched back on by mistake, a stranger could create an account but would get "Invalid sign-in" from every request. To add a volunteer's own login, add the user in the console, add their email to the list, and deploy the functions.
 - Problem and fix, and Notes, are shared publicly on Restarters. The form says not to include names.
 - Job sheet QR codes carry a ticket key that opens that one ticket without signing in, for 4 hours after printing. See [QR codes](#qr-codes-open-one-ticket-without-signing-in).
+- The host shares a session link on WhatsApp instead of the password. It opens the whole app until midnight at the end of the session day. See [Session links](#session-links-open-the-app-for-the-day-without-the-password).
 - App Check (blocking scripted requests) isn't set up. It's an option for later.
 
 ### In-person bookings have no date
@@ -368,6 +369,17 @@ When a job sheet is printed, the server issues a ticket key (`POST /api/tickets/
 - Anyone holding the sheet can open that one item until the key expires. That's the item, the customer's first name and the repair details. After that the QR code goes to the sign-in page.
 - Without `QR_SIGNING_KEY`, sheets print a plain link that needs signing in.
 - `npm run deploy:dev` and `deploy:prod` create a random `QR_SIGNING_KEY` (`openssl rand -base64 32`) if the project doesn't have one. They don't replace an existing one, because a new key stops every QR code printed in the last 4 hours from working, which would catch out fixers if you deployed during a session. To change it on purpose, ideally between sessions, run `npm run rotate-qr-key:dev` or `rotate-qr-key:prod`. That sets a new key and redeploys the function to use it. Sheets printed before then go to the sign-in page when scanned.
+
+### Session links open the app for the day without the password
+
+The hosts' Help tab shows a link to copy into the fixers' WhatsApp group (`POST /api/session-link`, password sign-in only). It's `/s/<key>`, for today's session or the next one on Restarters, and opens the whole app until midnight (UK time) at the end of that session's day. The same session always gets the same link, so it can be shared the week before.
+
+- The key is `<YYMMDD>.<signature>`, e.g. `261205.Ab3dEfGhIjKlMnOp`, kept short so it's tidy in WhatsApp. The signature is the first 16 characters (96 bits) of an HMAC-SHA256 of `session.<YYMMDD>` with the same `QR_SIGNING_KEY`. That's far too many to guess, since every guess is a request to the server. Changing the date breaks the signature, and a ticket key can't be used as one.
+- WhatsApp can't show link text in place of a URL, but it shows a preview card with the title and description from `web/index.html`.
+- It allows everything a password sign-in does, except making more session links, so a forwarded link can't be renewed for later sessions.
+- The browser keeps it in local storage, so reopening the app later that day still works, and removes it from the address bar. Sign out forgets it.
+- Anyone the link is forwarded to can use the app until it runs out. Rotating `QR_SIGNING_KEY` stops every link and QR code at once.
+- After it runs out, the sign-in page says so and asks for the password or the new link.
 
 ### Saving shows a summary
 

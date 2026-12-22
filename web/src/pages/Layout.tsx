@@ -3,6 +3,7 @@ import { Link, Outlet } from "react-router";
 import { signOut } from "firebase/auth";
 import { auth } from "../lib/firebase";
 import { useAuth } from "../lib/useAuth";
+import { clearSessionKey, useSessionKey } from "../lib/sessionLink";
 import logoUrl from "../assets/EcoHubRepairCafeUpdated.webp";
 import { fixersOf, getMeta, META_EVENT, type Meta } from "../lib/api";
 import { clearFixer, useMe } from "../lib/deviceFixer";
@@ -13,13 +14,16 @@ import WhoAreYou from "./WhoAreYou";
 // Header shared by the signed-in pages.
 export default function Layout() {
   const { user } = useAuth();
-  const meta = useMeta(!!user);
+  // Signed in with the password, or opened from the host's session link.
+  const linkKey = useSessionKey();
+  const signedIn = !!user || !!linkKey;
+  const meta = useMeta(signedIn);
   const me = useMe();
   const isHost = !!meta && fixersOf(meta).some((f) => f.value === me && f.host);
   // Asked once per visit: straight after signing in, or if this device
   // doesn't know who's using it. Skipping doesn't ask again until the
   // next visit.
-  const [asking, setAsking] = useState(() => !!user && shouldAskWho(me));
+  const [asking, setAsking] = useState(() => signedIn && shouldAskWho(me));
   const closeWho = () => {
     markAskedWho();
     setAsking(false);
@@ -40,7 +44,7 @@ export default function Layout() {
         <Link to={isHost ? "/help?for=host" : "/help"} target="_blank" className="help-link">
           Help
         </Link>
-        {user ? (
+        {signedIn ? (
           <div className="currentUserWrapper">
             <span className="logged-in-as">
               {me ? (
@@ -63,7 +67,8 @@ export default function Layout() {
               type="button"
               onClick={() => {
                 clearFixer();
-                signOut(auth);
+                clearSessionKey();
+                if (user) signOut(auth);
               }}
             >
               Sign out
@@ -77,7 +82,7 @@ export default function Layout() {
           </div>
         )}
       </header>
-      {asking && user && <WhoAreYou meta={meta} me={me} onClose={closeWho} />}
+      {asking && signedIn && <WhoAreYou meta={meta} me={me} onClose={closeWho} />}
       <main>
         <Outlet />
       </main>

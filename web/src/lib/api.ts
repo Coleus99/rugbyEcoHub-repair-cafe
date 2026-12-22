@@ -1,5 +1,6 @@
 import { auth } from "./firebase";
 import { activeTicketKey } from "./ticketKey";
+import { clearSessionKey, sessionKey } from "./sessionLink";
 
 // Shapes returned by the functions in functions/src/app.ts.
 export type Properties = Record<string, string | null>;
@@ -40,12 +41,14 @@ export class ApiError extends Error {
 }
 
 // fetch for /api routes. Adds the signed-in user's ID token (refreshed by
-// Firebase when it's near expiry), or if nobody is signed in, the ticket
-// key from a scanned QR code. Turns error responses into ApiError.
+// Firebase when it's near expiry). If nobody is signed in, the session
+// link's key, or else the ticket key from a scanned QR code. Turns error
+// responses into ApiError.
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const idToken = await auth.currentUser?.getIdToken();
-  const key = idToken ? undefined : activeTicketKey();
-  const authorization = idToken ? `Bearer ${idToken}` : key ? `Ticket ${key}` : undefined;
+  const session = idToken ? undefined : sessionKey();
+  const key = idToken || session ? undefined : activeTicketKey();
+  const authorization = idToken ? `Bearer ${idToken}` : session ? `Session ${session}` : key ? `Ticket ${key}` : undefined;
   const res = await fetch(`/api${path}`, {
     ...init,
     headers: {
@@ -58,6 +61,9 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
+    // The link has stopped working (e.g. the key was changed): forget it,
+    // so the app asks for the password.
+    if (session && res.status === 401) clearSessionKey();
     throw new ApiError(res.status, body.error ?? `Request failed (${res.status})`);
   }
   return body as T;
@@ -119,6 +125,11 @@ export const removeFromRestarters = (id: string) =>
 
 // A key for the job sheet's QR code (null if keys aren't set up).
 export const getTicketKey = (id: string) => apiFetch<{ key: string | null; expires?: number }>(`/tickets/${id}/key`, { method: "POST" }).then((r) => r.key);
+
+// The link the host shares with the fixers for today's (or the next)
+// session. key is null if keys aren't set up or there's no session.
+export const getSessionLink = () =>
+  apiFetch<{ key: string | null; expires?: number; session: Session | null }>("/session-link", { method: "POST" });
 
 // Fixer attachments. Links last a few minutes, so fetch them when shown.
 export type Attachment = { id: string; name: string; extension: string | null; type: string | null; url: string };

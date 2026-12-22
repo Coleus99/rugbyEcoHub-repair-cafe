@@ -1005,3 +1005,24 @@ header .logged-in-as {
     margin: 0.25rem 0;
   }
 }
+
+/* The session link on the hosts' help, to copy into WhatsApp. */
+.session-link {
+  margin: 0.5rem 0;
+
+  p {
+    margin: 0.25rem 0;
+  }
+}
+
+.session-link-row {
+  display: flex;
+  gap: 0.5rem;
+
+  input {
+    flex: 1;
+    min-width: 0;
+    font-family: monospace;
+    font-size: 0.85rem;
+  }
+}

@@ -1,5 +1,8 @@
 import {describe, expect, it} from "vitest";
-import {keyAllows, signTicketKey, verifyTicketKey} from "../../src/ticketKey";
+import {
+  keyAllows, sessionKeyExpires, signSessionKey, signTicketKey,
+  verifySessionKey, verifyTicketKey,
+} from "../../src/ticketKey";
 
 const SECRET = "test-secret";
 const NOW = Date.parse("2026-11-21T10:00:00Z");
@@ -54,5 +57,34 @@ describe("ticket keys", () => {
     expect(keyAllows("123", "POST", "/api/tickets/123/key")).toBe(false);
     expect(keyAllows("123", "POST", "/api/tickets/123/printed")).toBe(false);
     expect(keyAllows("123", "POST", "/api/tickets/123/checkin")).toBe(false);
+  });
+});
+
+describe("session keys", () => {
+  const key = signSessionKey(SECRET, "2026-12-05");
+
+  it("is short: the date and a 16-character signature", () => {
+    expect(key).toMatch(/^261205\.[\w-]{16}$/);
+  });
+
+  it("works until midnight UK time at the end of the session day", () => {
+    expect(verifySessionKey(SECRET, key, Date.parse("2026-12-05T23:59:59Z")))
+      .toEqual({ok: true});
+    expect(verifySessionKey(SECRET, key, Date.parse("2026-12-06T00:00:00Z")))
+      .toEqual({ok: false, reason: "expired"});
+    // British Summer Time: midnight is 23:00 UTC.
+    const summer = signSessionKey(SECRET, "2026-07-04");
+    expect(verifySessionKey(SECRET, summer,
+      Date.parse("2026-07-04T23:00:00Z")).ok).toBe(false);
+    expect(sessionKeyExpires("261231"))
+      .toBe(Date.parse("2027-01-01T00:00:00Z"));
+  });
+
+  it("rejects another secret, an edited date or a ticket key", () => {
+    expect(verifySessionKey("other", key, NOW).ok).toBe(false);
+    expect(verifySessionKey(SECRET, `261212.${key.split(".")[1]}`, NOW).ok)
+      .toBe(false);
+    expect(verifySessionKey(SECRET,
+      signTicketKey(SECRET, "123", NOW + 1000), NOW).ok).toBe(false);
   });
 });
