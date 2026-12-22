@@ -164,6 +164,7 @@ export default function TicketList() {
     } catch {
       // ignore
     }
+    refresh();
   };
 
   // Check in one or more bookings, one at a time. Each moves to Repairs
@@ -233,7 +234,11 @@ export default function TicketList() {
         <TabButton current={tab} value="done" onSelect={chooseTab} label="Done" total={doneTotal} matches={filtering && done && completed.tickets ? done.items.length : undefined} alert={failedSyncs ? `${failedSyncs} ${failedSyncs === 1 ? "error" : "errors"}` : undefined} />
       </div>
 
-      {error && <p role="alert" className="error">{error}</p>}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
       {!error && !tickets && <p>Loading…</p>}
       {notice && (
         <p role="alert" className="error">
@@ -307,13 +312,22 @@ export default function TicketList() {
 
       {meta && tab === "done" && (
         <div role="tabpanel" aria-label="Done">
-          {completed.error && <p role="alert" className="error">{completed.error}</p>}
+          {completed.error && (
+            <p role="alert" className="error">
+              {completed.error}
+            </p>
+          )}
           {!completed.error && !completed.tickets && <p>Loading…</p>}
           {done && completed.tickets && (
             <>
               <h2 className="group-title">
                 {filtering ? `Search results, last ${completed.days ?? 90} days` : done.day ? `Latest session, ${formatDate(done.day)}` : "Done"}
-                {!filtering && done.syncable > 0 && <span className="count"> ({done.synced} of {done.syncable} on Restarters)</span>}
+                {!filtering && done.syncable > 0 && (
+                  <span className="count">
+                    {" "}
+                    ({done.synced} of {done.syncable} on Restarters)
+                  </span>
+                )}
               </h2>
 
               {done.failed > 0 && (
@@ -466,7 +480,11 @@ function TicketCard({ ticket, meta, done, onAssign, selected, onSelect, today, c
         </label>
       )}
       <Link to={`/tickets/${ticket.id}`} className="ticket-main">
-        {queue && <span className={queueToday ? "queue-no" : "queue-no old"} aria-label={`Queue number ${queue}`}>{queue}</span>}
+        {queue && (
+          <span className={queueToday ? "queue-no" : "queue-no old"} aria-label={`Queue number ${queue}`}>
+            {queue}
+          </span>
+        )}
         <span className="ref">#{shortRef(ticket.id)}</span> <strong>{p.subject || "(no name)"}</strong>
         {makeModel && <span> · {makeModel}</span>}
         {p.restarters_sync_status === "Error" && <span className="badge error"> Sync error</span>}
@@ -529,7 +547,11 @@ function AssignFixer({ ticket, meta, onSaved, me }: { ticket: Ticket; meta: Meta
         {fixer && !fixersOf(meta).some((f) => f.value === fixer) && <option value={fixer}>{fixer}</option>}
         <FixerOptions fixers={fixersOf(meta)} />
       </select>
-      {error && <span role="alert" className="error assign-error">{error}</span>}
+      {error && (
+        <span role="alert" className="error assign-error">
+          {error}
+        </span>
+      )}
     </>
   );
 }

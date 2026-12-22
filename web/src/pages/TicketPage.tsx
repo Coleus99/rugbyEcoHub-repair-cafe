@@ -5,7 +5,7 @@ import { bookingLabel, changedProperties, comesBack, rebookDate, itemTypeFromCat
 import { shortRef } from "../lib/search";
 import { formatDate } from "../lib/format";
 import { todayFor } from "../lib/done";
-import { rememberedFixer, rememberFixer } from "../lib/deviceFixer";
+import { rememberedFixer } from "../lib/deviceFixer";
 import { useAuth } from "../lib/useAuth";
 import { useSessionKey } from "../lib/sessionLink";
 import { isImage, MAX_BYTES, prepareUpload } from "../lib/attachments";
@@ -128,7 +128,6 @@ function TicketForm({ initial, meta, sessions }: { initial: Ticket; meta: Meta; 
       const { ticket: saved, sync } = await updateTicket(ticket.id, changes);
       setTicket(saved);
       setDraft(toDraft(saved.properties, FORM_PROPERTIES));
-      rememberFixer(saved.properties.repair_fixer ?? "");
       const closed = meta.stages.some((s) => s.id === saved.properties.hs_pipeline_stage && !s.open);
       if (closed) {
         setStatus({ kind: "idle" });
