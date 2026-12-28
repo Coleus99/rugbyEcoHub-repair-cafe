@@ -1,0 +1,10 @@
+{
+  "@context": "/api/2/contexts/Location",
+  "@id": "/api/2/locations/1",
+  "@type": "Location",
+  "id": 1,
+  "name": "On loan",
+  "site": "/api/2/sites/1",
+  "isActive": true,
+  "isAvailable": false
+}

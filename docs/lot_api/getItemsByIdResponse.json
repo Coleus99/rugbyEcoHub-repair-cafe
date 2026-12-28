@@ -1,0 +1,50 @@
+{
+  "@context": "/api/2/contexts/Item",
+  "@id": "/api/2/items/1",
+  "@type": "Item",
+  "id": 1,
+  "itemType": "Stock",
+  "createdAt": "2024-07-05T18:39:16+00:00",
+  "updatedAt": "2025-05-23T16:19:48+00:00",
+  "createdBy": "/api/2/contacts/2",
+  "donatedBy": null,
+  "sku": "Widget1",
+  "name": {
+    "en": "Shears"
+  },
+  "description": {
+    "en": "Shears that need lubricating"
+  },
+  "keywords": {
+    "en": "widget"
+  },
+  "brand": "Unknown",
+  "careInformation": "Gently",
+  "componentInformation": "",
+  "loanFee": "1.00",
+  "depositAmount": null,
+  "maxLoanPeriod": null,
+  "buffer": null,
+  "tags": [[], [], [], [], [], []],
+  "itemSites": [],
+  "checkInPrompts": [],
+  "checkOutPrompts": [],
+  "images": [[]],
+  "fileAttachments": [],
+  "fieldValues": [],
+  "isActive": false,
+  "isReservable": true,
+  "showOnWebsite": true,
+  "currentLocation": null,
+  "serial": "131",
+  "note": "A widget like no other",
+  "priceCost": null,
+  "priceSell": "99.00",
+  "imageName": "66883ecd3bb0c.jpg",
+  "condition": [],
+  "weight": null,
+  "emissionFactor": null,
+  "carbonSaving": null,
+  "loanPeriod": 7,
+  "loanPeriodType": null
+}

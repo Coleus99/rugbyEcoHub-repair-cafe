@@ -1,0 +1,2643 @@
+{
+  "@context": "/api/2/contexts/Item",
+  "@id": "/api/2/items",
+  "@type": "hydra:Collection",
+  "hydra:totalItems": 458,
+  "hydra:member": [
+    {
+      "@id": "/api/2/items/1",
+      "@type": "Item",
+      "id": 1,
+      "itemType": "Stock",
+      "createdAt": "2024-07-05T18:39:16+00:00",
+      "updatedAt": "2025-05-23T16:19:48+00:00",
+      "createdBy": "/api/2/contacts/2",
+      "donatedBy": null,
+      "sku": "Widget1",
+      "name": {
+        "en": "Shears"
+      },
+      "description": {
+        "en": "Shears that need lubricating"
+      },
+      "keywords": {
+        "en": "widget"
+      },
+      "brand": "Unknown",
+      "careInformation": "Gently",
+      "componentInformation": "",
+      "loanFee": "1.00",
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [
+        []
+      ],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "131",
+      "note": "A widget like no other",
+      "priceCost": null,
+      "priceSell": "99.00",
+      "imageName": "66883ecd3bb0c.jpg",
+      "condition": [],
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": 7,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/2",
+      "@type": "Item",
+      "id": 2,
+      "itemType": "Stock",
+      "createdAt": "2024-10-10T18:57:37+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": "/api/2/contacts/14",
+      "donatedBy": null,
+      "sku": "MSAG750",
+      "name": {
+        "en": "Angle Grinder"
+      },
+      "description": {
+        "en": "Diameter 115mm 750w"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "MAC Allister",
+      "careInformation": "",
+      "componentInformation": "",
+      "loanFee": "0.00",
+      "depositAmount": null,
+      "maxLoanPeriod": 7,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "86",
+      "note": null,
+      "priceCost": null,
+      "priceSell": "50.00",
+      "imageName": null,
+      "condition": [],
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": 1,
+      "loanPeriodType": "d"
+    },
+    {
+      "@id": "/api/2/items/3",
+      "@type": "Item",
+      "id": 3,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "87",
+      "name": {
+        "en": "Reciprocating tool"
+      },
+      "description": {
+        "en": "Reciprocating tool - Attachments as photo"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Vonhaus",
+      "careInformation": "Store location: c3",
+      "componentInformation": "",
+      "loanFee": "5.00",
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "3515049",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": 1,
+      "loanPeriodType": "w"
+    },
+    {
+      "@id": "/api/2/items/4",
+      "@type": "Item",
+      "id": 4,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "88",
+      "name": {
+        "en": "Large Angle Grinder"
+      },
+      "description": {
+        "en": "Large Angle Grinder - Attachments as photo"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "DeWalt",
+      "careInformation": "Store location: c3",
+      "componentInformation": "",
+      "loanFee": "5.00",
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "DWE490",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": 1,
+      "loanPeriodType": "w"
+    },
+    {
+      "@id": "/api/2/items/5",
+      "@type": "Item",
+      "id": 5,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "89",
+      "name": {
+        "en": "Compound Mitre Saw"
+      },
+      "description": {
+        "en": "Compound Mitre Saw - 210mm blade - 1800 Wattage"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Wickes",
+      "careInformation": "Store location: c2",
+      "componentInformation": "",
+      "loanFee": "5.00",
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "BMS2102\r\n223728",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": 1,
+      "loanPeriodType": "w"
+    },
+    {
+      "@id": "/api/2/items/6",
+      "@type": "Item",
+      "id": 6,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "90",
+      "name": {
+        "en": "Electric chainsaw"
+      },
+      "description": {
+        "en": null
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Bosch",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "AKE35S",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/7",
+      "@type": "Item",
+      "id": 7,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "91",
+      "name": {
+        "en": "Carpet Washer"
+      },
+      "description": {
+        "en": "Carpet Washer - 1000 Wattage"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Vax",
+      "careInformation": "Store location: c6",
+      "componentInformation": "",
+      "loanFee": "5.00",
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [
+        []
+      ],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "W90- RU",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": "6708d0dd193d7.jpg",
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": 1,
+      "loanPeriodType": "w"
+    },
+    {
+      "@id": "/api/2/items/8",
+      "@type": "Item",
+      "id": 8,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "92",
+      "name": {
+        "en": "Sandwich Toaster"
+      },
+      "description": {
+        "en": "2 x sandwiches toasted"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Cuisinart",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "Q112e",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/9",
+      "@type": "Item",
+      "id": 9,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "93",
+      "name": {
+        "en": "Drill"
+      },
+      "description": {
+        "en": "Handheld drill"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Bosch",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "PSB 600-2",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/10",
+      "@type": "Item",
+      "id": 10,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "94",
+      "name": {
+        "en": "Circular Saw"
+      },
+      "description": {
+        "en": "1200W circular saw"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Power Base",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "PSC185V",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/11",
+      "@type": "Item",
+      "id": 11,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "95",
+      "name": {
+        "en": "Midi Dehumidifier"
+      },
+      "description": {
+        "en": "Midi Dehumidifer (2 litre capacity) approx. 40cm high"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Prem-i-air",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "EF-888",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/12",
+      "@type": "Item",
+      "id": 12,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "96",
+      "name": {
+        "en": "Food Processor"
+      },
+      "description": {
+        "en": "2L bowl capacity food processor"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Sainsbury's",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "123585627",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/13",
+      "@type": "Item",
+      "id": 13,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "97",
+      "name": {
+        "en": "Heavy Duty Battery Charger"
+      },
+      "description": {
+        "en": "8amp battery charger"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Bradex",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "Bradex eight",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/14",
+      "@type": "Item",
+      "id": 14,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "98",
+      "name": {
+        "en": "17L Air Fryer"
+      },
+      "description": {
+        "en": "Halogen 17L air fryer"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Daewoo",
+      "careInformation": "",
+      "componentInformation": "",
+      "loanFee": "0.00",
+      "depositAmount": "0.00",
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "SDA1032",
+      "note": null,
+      "priceCost": null,
+      "priceSell": "0.00",
+      "imageName": null,
+      "condition": [],
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": 1,
+      "loanPeriodType": "d"
+    },
+    {
+      "@id": "/api/2/items/15",
+      "@type": "Item",
+      "id": 15,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "99",
+      "name": {
+        "en": "Carpet pusher"
+      },
+      "description": {
+        "en": "Carpet pusher"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Am-tech",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "N/A",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/16",
+      "@type": "Item",
+      "id": 16,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "100",
+      "name": {
+        "en": "18w Soldering Iron"
+      },
+      "description": {
+        "en": "18w Soldering Iron"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Antex",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "CS18 24v 18w",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/17",
+      "@type": "Item",
+      "id": 17,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "101",
+      "name": {
+        "en": "Lawnmower"
+      },
+      "description": {
+        "en": "Rotak 32 R lawnmower"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Bosch",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "Rotak 32R",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/18",
+      "@type": "Item",
+      "id": 18,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "102",
+      "name": {
+        "en": "Flymo mini trim Garden Strimmer"
+      },
+      "description": {
+        "en": "Flymo mini trim"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Flymo",
+      "careInformation": "",
+      "componentInformation": "",
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "ET21",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": [],
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": ""
+    },
+    {
+      "@id": "/api/2/items/19",
+      "@type": "Item",
+      "id": 19,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "103",
+      "name": {
+        "en": "Projector"
+      },
+      "description": {
+        "en": "Projector and lead"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Dr Q",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "Hi-04",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/20",
+      "@type": "Item",
+      "id": 20,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "104",
+      "name": {
+        "en": "Vax carpet washer"
+      },
+      "description": {
+        "en": "Rapide XL carpet washer"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Vax",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "Rapide XL",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/21",
+      "@type": "Item",
+      "id": 21,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "105",
+      "name": {
+        "en": "Tony & Guy hair curlers"
+      },
+      "description": {
+        "en": "Tony & Guy hair curlers"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Tony & Guy",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "RG036",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/22",
+      "@type": "Item",
+      "id": 22,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "106",
+      "name": {
+        "en": "Hair curlers"
+      },
+      "description": {
+        "en": "Hair curlers"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Babylis",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "F15",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/23",
+      "@type": "Item",
+      "id": 23,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "107",
+      "name": {
+        "en": "Chain saw blade sharpener"
+      },
+      "description": {
+        "en": "Chainsaw chain sharpener"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "B&Q",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "F15",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/24",
+      "@type": "Item",
+      "id": 24,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "108",
+      "name": {
+        "en": "Smartphone ring light"
+      },
+      "description": {
+        "en": "LED ring light for smartphone, USB powered"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Ultexon",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "LT-R12",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/25",
+      "@type": "Item",
+      "id": 25,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "109",
+      "name": {
+        "en": "Bluetooth speaker"
+      },
+      "description": {
+        "en": "Mains powered, bluetooth and aux input"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Creative",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "D200",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/26",
+      "@type": "Item",
+      "id": 26,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "110",
+      "name": {
+        "en": "Thermal imaging camera"
+      },
+      "description": {
+        "en": "Android smartphone"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Flir",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "Flir One Pro LT",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/27",
+      "@type": "Item",
+      "id": 27,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "111",
+      "name": {
+        "en": "Strimmer"
+      },
+      "description": {
+        "en": "Electric grass trimmer"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "MAC Allister",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "MGT600",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/28",
+      "@type": "Item",
+      "id": 28,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "112",
+      "name": {
+        "en": "4 socket"
+      },
+      "description": {
+        "en": "30m 10amp reel"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Argos",
+      "careInformation": "",
+      "componentInformation": "",
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [
+        []
+      ],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "364180A",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": "67082b27aaf37.jpg",
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": ""
+    },
+    {
+      "@id": "/api/2/items/29",
+      "@type": "Item",
+      "id": 29,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "113",
+      "name": {
+        "en": "4 socket"
+      },
+      "description": {
+        "en": "30m 10amp reel"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Argos",
+      "careInformation": "",
+      "componentInformation": "",
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [
+        []
+      ],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "364180B",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": "67082b27aaf37.jpg",
+      "condition": [],
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": ""
+    },
+    {
+      "@id": "/api/2/items/30",
+      "@type": "Item",
+      "id": 30,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "114",
+      "name": {
+        "en": "9" Chrome Desk Fan"
+      },
+      "description": {
+        "en": "9" / 23cm desk fan"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Sainsbury's",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "131057234",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/31",
+      "@type": "Item",
+      "id": 31,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "115",
+      "name": {
+        "en": "Hedge Trimmer"
+      },
+      "description": {
+        "en": "Hedgetrimmer GT249"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Black and Decker",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "GT249",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/32",
+      "@type": "Item",
+      "id": 32,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "116",
+      "name": {
+        "en": "Styrup pump"
+      },
+      "description": {
+        "en": "Standard and Schrader pump fittings"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Unknown",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "N/A",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/33",
+      "@type": "Item",
+      "id": 33,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "117",
+      "name": {
+        "en": "Baby start stair gate"
+      },
+      "description": {
+        "en": "Stair gate"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Baby Start",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "N/A",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/34",
+      "@type": "Item",
+      "id": 34,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "118",
+      "name": {
+        "en": "Nutri-blitzer"
+      },
+      "description": {
+        "en": "Small blender"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Nutri-blitzer",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "GS158",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/35",
+      "@type": "Item",
+      "id": 35,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "119",
+      "name": {
+        "en": "Blender Moulinex"
+      },
+      "description": {
+        "en": "Food processer"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Moulinex",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "Masterchef 65",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/36",
+      "@type": "Item",
+      "id": 36,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "120",
+      "name": {
+        "en": "Projector"
+      },
+      "description": {
+        "en": "LED Projector and leads"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Elephas",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "n/a",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/37",
+      "@type": "Item",
+      "id": 37,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "121",
+      "name": {
+        "en": "Blender Tefal"
+      },
+      "description": {
+        "en": "Tefal Blendforce"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Tefal",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "BL42",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/38",
+      "@type": "Item",
+      "id": 38,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "122",
+      "name": {
+        "en": "Shredder"
+      },
+      "description": {
+        "en": "12 sheet cross cut shredder"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Proaction",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "913/0328",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/39",
+      "@type": "Item",
+      "id": 39,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "123",
+      "name": {
+        "en": "Laminator A3"
+      },
+      "description": {
+        "en": "Ion A3 laminator"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Fellowes",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "918/8370",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/40",
+      "@type": "Item",
+      "id": 40,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "124",
+      "name": {
+        "en": "DAB radio"
+      },
+      "description": {
+        "en": "DAB+/DAB/FM Radio"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Acoustics Solutions",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "SCAV07560/12",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/41",
+      "@type": "Item",
+      "id": 41,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "125",
+      "name": {
+        "en": "Breadmaker"
+      },
+      "description": {
+        "en": "Breadmaker"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Russell Hobbs",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "23620",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/42",
+      "@type": "Item",
+      "id": 42,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "126",
+      "name": {
+        "en": "Air fryer"
+      },
+      "description": {
+        "en": "Airfryer"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Tower",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "254492",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/43",
+      "@type": "Item",
+      "id": 43,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "127",
+      "name": {
+        "en": "Juicer"
+      },
+      "description": {
+        "en": "Jumbo twin gear elite"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Green Star",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "GSE-5000",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/44",
+      "@type": "Item",
+      "id": 44,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "128",
+      "name": {
+        "en": "Ice cream maker"
+      },
+      "description": {
+        "en": "Ninja CREAMi DELUXE"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Ninja",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "NC501UK",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/45",
+      "@type": "Item",
+      "id": 45,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "129",
+      "name": {
+        "en": "Apple grater"
+      },
+      "description": {
+        "en": "Apple grater"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "pressfruit.co.uk",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "N/A",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/46",
+      "@type": "Item",
+      "id": 46,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "130",
+      "name": {
+        "en": "Fruit press"
+      },
+      "description": {
+        "en": "Fruit press"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "18L 4.75 Gal fruit press",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "N/A",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/47",
+      "@type": "Item",
+      "id": 47,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "131",
+      "name": {
+        "en": "Shears"
+      },
+      "description": {
+        "en": "Shears that need lubricating"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "Unknown",
+      "careInformation": null,
+      "componentInformation": null,
+      "loanFee": null,
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "N/A",
+      "note": null,
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": null,
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": null,
+      "loanPeriodType": null
+    },
+    {
+      "@id": "/api/2/items/48",
+      "@type": "Item",
+      "id": 48,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:24:38+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": null,
+      "donatedBy": null,
+      "sku": "86",
+      "name": {
+        "en": "Angle Grinder"
+      },
+      "description": {
+        "en": "Diameter 115mm 750w"
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "MAC Allister",
+      "careInformation": "",
+      "componentInformation": "",
+      "loanFee": "0.00",
+      "depositAmount": "0.00",
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "MSAG750",
+      "note": null,
+      "priceCost": null,
+      "priceSell": "0.00",
+      "imageName": null,
+      "condition": [],
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": 14,
+      "loanPeriodType": "d"
+    },
+    {
+      "@id": "/api/2/items/49",
+      "@type": "Item",
+      "id": 49,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:47:04+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": "/api/2/contacts/14",
+      "donatedBy": null,
+      "sku": "999",
+      "name": {
+        "en": "TEST"
+      },
+      "description": {
+        "en": ""
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "",
+      "careInformation": "",
+      "componentInformation": "",
+      "loanFee": "1.00",
+      "depositAmount": "0.00",
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "na",
+      "note": null,
+      "priceCost": null,
+      "priceSell": "0.00",
+      "imageName": null,
+      "condition": [],
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": 14,
+      "loanPeriodType": "d"
+    },
+    {
+      "@id": "/api/2/items/50",
+      "@type": "Item",
+      "id": 50,
+      "itemType": "loan",
+      "createdAt": "2024-10-10T19:47:14+00:00",
+      "updatedAt": "2025-05-17T10:05:12+00:00",
+      "createdBy": "/api/2/contacts/2",
+      "donatedBy": null,
+      "sku": "1234567890",
+      "name": {
+        "en": "Widget"
+      },
+      "description": {
+        "en": ""
+      },
+      "keywords": {
+        "en": null
+      },
+      "brand": "",
+      "careInformation": "",
+      "componentInformation": "",
+      "loanFee": "0.00",
+      "depositAmount": null,
+      "maxLoanPeriod": null,
+      "buffer": null,
+      "tags": [
+        []
+      ],
+      "itemSites": [],
+      "checkInPrompts": [],
+      "checkOutPrompts": [],
+      "images": [],
+      "fileAttachments": [],
+      "fieldValues": [],
+      "isActive": false,
+      "isReservable": true,
+      "showOnWebsite": true,
+      "currentLocation": null,
+      "serial": "",
+      "note": "Test",
+      "priceCost": null,
+      "priceSell": null,
+      "imageName": null,
+      "condition": [],
+      "weight": null,
+      "emissionFactor": null,
+      "carbonSaving": null,
+      "loanPeriod": 1,
+      "loanPeriodType": "w"
+    }
+  ],
+  "hydra:view": {
+    "@id": "/api/2/items?page=1",
+    "@type": "hydra:PartialCollectionView",
+    "hydra:first": "/api/2/items?page=1",
+    "hydra:last": "/api/2/items?page=10",
+    "hydra:next": "/api/2/items?page=2"
+  },
+  "hydra:search": {
+    "@type": "hydra:IriTemplate",
+    "hydra:template": "/api/2/items{?name,sku,createdAt[before],createdAt[strictly_before],createdAt[after],createdAt[strictly_after],updatedAt[before],updatedAt[strictly_before],updatedAt[after],updatedAt[strictly_after]}",
+    "hydra:variableRepresentation": "BasicRepresentation",
+    "hydra:mapping": [
+      {
+        "@type": "IriTemplateMapping",
+        "variable": "name",
+        "property": "name",
+        "required": false
+      },
+      {
+        "@type": "IriTemplateMapping",
+        "variable": "sku",
+        "property": "sku",
+        "required": false
+      },
+      {
+        "@type": "IriTemplateMapping",
+        "variable": "createdAt[before]",
+        "property": "createdAt",
+        "required": false
+      },
+      {
+        "@type": "IriTemplateMapping",
+        "variable": "createdAt[strictly_before]",
+        "property": "createdAt",
+        "required": false
+      },
+      {
+        "@type": "IriTemplateMapping",
+        "variable": "createdAt[after]",
+        "property": "createdAt",
+        "required": false
+      },
+      {
+        "@type": "IriTemplateMapping",
+        "variable": "createdAt[strictly_after]",
+        "property": "createdAt",
+        "required": false
+      },
+      {
+        "@type": "IriTemplateMapping",
+        "variable": "updatedAt[before]",
+        "property": "updatedAt",
+        "required": false
+      },
+      {
+        "@type": "IriTemplateMapping",
+        "variable": "updatedAt[strictly_before]",
+        "property": "updatedAt",
+        "required": false
+      },
+      {
+        "@type": "IriTemplateMapping",
+        "variable": "updatedAt[after]",
+        "property": "updatedAt",
+        "required": false
+      },
+      {
+        "@type": "IriTemplateMapping",
+        "variable": "updatedAt[strictly_after]",
+        "property": "updatedAt",
+        "required": false
+      }
+    ]
+  }
+}

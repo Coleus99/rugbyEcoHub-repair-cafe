@@ -1,0 +1,36 @@
+meta {
+  name: Get LotToken
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{lendEngineApiBase}}/api/2/token/refresh
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "refresh_token":"{{lendEngineApiToken}}"
+  }
+}
+
+script:post-response {
+  const body = res.getBody();
+  const token = body && body.token;
+  
+  if (token) {
+    // The runtime variable works even with no environment selected.
+    bru.setVar("lendEnglineJwToken", token);
+    bru.setEnvVar("lendEnglineJwToken", token);
+  } else {
+    throw new Error("No token in the response. Check refresh token.");
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

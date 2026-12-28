@@ -1,0 +1,61 @@
+meta {
+  name: Get Location by ID
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{lendEngineApiBase}}/api/2/locations/1
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}
+
+example {
+  name: Get Location by id response
+  
+  request: {
+    url: {{lendEngineApiBase}}/api/2/locations/1
+    method: GET
+    mode: none
+  }
+  
+  response: {
+    headers: {
+      access-control-allow-origin: <origin>
+      allow: OPTIONS, HEAD, GET
+      cache-control: no-cache, private
+      content-security-policy: script-src 'self' 'unsafe-inline' 'unsafe-eval' *.google-analytics.com *.googletagmanager.com *.googleapis.com *.google.com *.gstatic.com js.stripe.com cdnjs.cloudflare.com *.cloudfront.net *.bootstrapcdn.com *.fontawesome.com code.ionicframework.com t.contentsquare.net *.rollbar.com *.jsdelivr.net; worker-src 'self' blob:
+      content-type: application/ld+json; charset=utf-8
+      date: Wed, 23 Dec 2026 13:50:50 GMT
+      etag: "72fb397cc05e1eab"
+      link: <https://lot.rugbyecohub.org/api/2/docs.jsonld>; rel="http://www.w3.org/ns/hydra/core#apiDocumentation"
+      nel: {"report_to":"heroku-nel","response_headers":["Via"],"max_age":3600,"success_fraction":0.01,"failure_fraction":0.1}
+      report-to: {"group":"heroku-nel","endpoints":[{"url":"https://nel.heroku.com/reports?s=yvs6rRCg%2BCWBXK13%2B%2FVdTy8wuRIL6D91c%2FYaCoYMWIQ%3D\u0026sid=812dcc77-0bd0-43b1-a5f1-b25750382959\u0026ts=1798033849"}],"max_age":3600}
+      reporting-endpoints: heroku-nel="https://nel.heroku.com/reports?s=yvs6rRCg%2BCWBXK13%2B%2FVdTy8wuRIL6D91c%2FYaCoYMWIQ%3D&sid=812dcc77-0bd0-43b1-a5f1-b25750382959&ts=1798033849"
+      server: Heroku
+      vary: Accept,Authorization
+      via: 1.1 heroku-router
+      x-content-type-options: nosniff
+      x-frame-options: SAMEORIGIN
+      content-length: 181
+    }
+  
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: text
+      content: '''
+        {"@context":"\/api\/2\/contexts\/Location","@id":"\/api\/2\/locations\/1","@type":"Location","id":1,"name":"On loan","site":"\/api\/2\/sites\/1","isActive":true,"isAvailable":false}
+      '''
+    }
+  }
+}
