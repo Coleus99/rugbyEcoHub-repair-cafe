@@ -1,0 +1,53 @@
+{
+  "@context": "/api/2/contexts/Location",
+  "@id": "/api/2/locations",
+  "@type": "hydra:Collection",
+  "hydra:totalItems": 5,
+  "hydra:member": [
+    {
+      "@id": "/api/2/locations/1",
+      "@type": "Location",
+      "id": 1,
+      "name": "On loan",
+      "site": "/api/2/sites/1",
+      "isActive": true,
+      "isAvailable": false
+    },
+    {
+      "@id": "/api/2/locations/2",
+      "@type": "Location",
+      "id": 2,
+      "name": "In stock",
+      "site": "/api/2/sites/1",
+      "isActive": true,
+      "isAvailable": true
+    },
+    {
+      "@id": "/api/2/locations/3",
+      "@type": "Location",
+      "id": 3,
+      "name": "Repair",
+      "site": "/api/2/sites/1",
+      "isActive": true,
+      "isAvailable": false
+    },
+    {
+      "@id": "/api/2/locations/4",
+      "@type": "Location",
+      "id": 4,
+      "name": "In stock",
+      "site": "/api/2/sites/2",
+      "isActive": true,
+      "isAvailable": false
+    },
+    {
+      "@id": "/api/2/locations/5",
+      "@type": "Location",
+      "id": 5,
+      "name": "Hoskyn community Centre",
+      "site": "/api/2/sites/3",
+      "isActive": true,
+      "isAvailable": true
+    }
+  ]
+}

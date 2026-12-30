@@ -9,11 +9,11 @@ import { rememberedFixer } from "../lib/deviceFixer";
 import { useAuth } from "../lib/useAuth";
 import { useSessionKey } from "../lib/sessionLink";
 import { isImage, MAX_BYTES, prepareUpload } from "../lib/attachments";
-import { queueLabel } from "../lib/listTab";
+import { queueLabel, isLot } from "../lib/listTab";
 import FixerOptions from "./FixerOptions";
 
 // Matches EDITABLE_PROPERTIES in functions/src/app.ts.
-const FORM_PROPERTIES = ["hs_pipeline_stage", "subject", "content", "restarters_category", "repair_item_type", "repair_item_brand", "repair_item_model", "repair_item_year_made", "repair_item_weight_kg", "repair_problem_and_fix", "repair_spare_parts", "repair_next_steps", "repair_barrier", "repair_notes", "repair_fixer", "requested_repair_date"];
+const FORM_PROPERTIES = ["hs_pipeline_stage", "subject", "content", "restarters_category", "repair_item_type", "repair_item_brand", "repair_item_model", "repair_item_year_made", "repair_item_weight_kg", "repair_problem_and_fix", "repair_spare_parts", "repair_next_steps", "repair_barrier", "repair_notes", "repair_fixer", "requested_repair_date", "lot_item_code"];
 
 type State = { meta?: Meta; ticket?: Ticket; sessions?: UpcomingSession[]; error?: string };
 
@@ -179,10 +179,10 @@ function TicketForm({ initial, meta, sessions }: { initial: Ticket; meta: Meta; 
           {bookingLabel(p) && ` · ${bookingLabel(p)}`}
         </p>
 
-
         <fieldset className="group-item">
           <legend>Item</legend>
           {text("subject", "Item name", { required: true })}
+          {isLot(ticket) && text("lot_item_code", "LOT item code")}
           {area("content", "Issue")}
           <Field label="Category">
             <Select value={draft.restarters_category} options={meta.options.restarters_category ?? []} onChange={setCategory} />
@@ -291,6 +291,16 @@ function SavedSummary({ ticket, meta, sync, guest, onEdit }: { ticket: Ticket; m
           ))}
       </dl>
       {restarters && <p className={sync.status === "Error" ? "error" : "muted"}>{restarters}</p>}
+      {/* Lend Engine's API is read-only, so the move back is done by hand. */}
+      {isLot(ticket) && (
+        <p>
+          Move {p.lot_item_code ? <strong>{p.lot_item_code}</strong> : "the item"} back to stock in{" "}
+          <a href="https://lot.rugbyecohub.org/admin/" target="_blank" rel="noreferrer">
+            Lend Engine
+          </a>
+          .
+        </p>
+      )}
       <div className="actions">
         <button type="button" onClick={onEdit}>
           Edit repair
@@ -351,7 +361,12 @@ function RestartersPanel({ ticket, meta, onChange, disabled, canRemove }: { tick
         {!p.restarters_sync_status && "Not yet synced."}
         {/* On the practice site, Not synced carries a note saying why. */}
         {p.restarters_sync_status === "Not synced" && (p.restarters_sync_error || "Removed from Restarters. Resync to add it again.")}
-        {p.restarters_sync_status !== "Synced" && syncing.length > 0 && <span className="muted"> Saving with status {quotedList(syncing)} sends it to Restarters{meta.practice && " on the live site"}.</span>}
+        {p.restarters_sync_status !== "Synced" && syncing.length > 0 && (
+          <span className="muted">
+            {" "}
+            Saving with status {quotedList(syncing)} sends it to Restarters{meta.practice && " on the live site"}.
+          </span>
+        )}
       </p>
       <div className="actions">
         <button type="button" onClick={resync} disabled={busy || disabled}>
@@ -434,7 +449,13 @@ function Attachments({ ticket, onChange }: { ticket: Ticket; onChange: (t: Ticke
           {files.map((f) => (
             <li key={f.id}>
               <a href={f.url} target="_blank" rel="noreferrer">
-                {isImage(f.extension, f.type) ? <img src={f.url} alt="" /> : <span className="file-icon" aria-hidden="true">{(f.extension ?? "file").toUpperCase()}</span>}
+                {isImage(f.extension, f.type) ? (
+                  <img src={f.url} alt="" />
+                ) : (
+                  <span className="file-icon" aria-hidden="true">
+                    {(f.extension ?? "file").toUpperCase()}
+                  </span>
+                )}
                 <span className="attachment-name">{f.name}</span>
               </a>
               <button type="button" onClick={() => remove(f)} disabled={!!busy} aria-label={`Remove ${f.name}`}>

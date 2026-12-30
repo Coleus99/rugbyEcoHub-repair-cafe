@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router";
 import { QRCodeSVG } from "qrcode.react";
 import { checkIn, getMeta, getTicket, getTicketKey, type Meta, type Option, type Ticket } from "../lib/api";
 import { labelFor, needsWeight } from "../lib/ticketForm";
-import { isReturning, todaysNumber } from "../lib/listTab";
+import { isLot, isReturning, todaysNumber } from "../lib/listTab";
 import { todayFor } from "../lib/done";
 import { keyExpiresAt } from "../lib/ticketKey";
 import { shortRef } from "../lib/search";
@@ -164,6 +164,7 @@ function JobSheet({ ticket, qrKey, meta, outcomes, queue }: { ticket: Ticket; qr
           <div className="muted">Rugby Eco Hub Repair Cafe · Ticket {ticket.id}</div>
           <div className="print-ref">
             {queue && <span className="print-queue">No. {queue}</span>}
+            {isLot(ticket) && p.lot_item_code && <span className="print-queue">LOT {p.lot_item_code}</span>}
             Ref #{shortRef(ticket.id)}
           </div>
           <h1>{p.subject || "Repair item"}</h1>

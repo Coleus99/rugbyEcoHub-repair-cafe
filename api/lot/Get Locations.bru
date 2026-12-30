@@ -1,0 +1,61 @@
+meta {
+  name: Get Locations
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{lendEngineApiBase}}/api/2/locations
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}
+
+example {
+  name: getLocationsResponse
+  
+  request: {
+    url: {{lendEngineApiBase}}/api/2/locations
+    method: GET
+    mode: none
+  }
+  
+  response: {
+    headers: {
+      access-control-allow-origin: <origin>
+      allow: OPTIONS, HEAD, GET
+      cache-control: no-cache, private
+      content-security-policy: script-src 'self' 'unsafe-inline' 'unsafe-eval' *.google-analytics.com *.googletagmanager.com *.googleapis.com *.google.com *.gstatic.com js.stripe.com cdnjs.cloudflare.com *.cloudfront.net *.bootstrapcdn.com *.fontawesome.com code.ionicframework.com t.contentsquare.net *.rollbar.com *.jsdelivr.net; worker-src 'self' blob:
+      content-type: application/ld+json; charset=utf-8
+      date: Wed, 23 Dec 2026 13:47:31 GMT
+      etag: "f64838b7b5f11d46"
+      link: <https://lot.rugbyecohub.org/api/2/docs.jsonld>; rel="http://www.w3.org/ns/hydra/core#apiDocumentation"
+      nel: {"report_to":"heroku-nel","response_headers":["Via"],"max_age":3600,"success_fraction":0.01,"failure_fraction":0.1}
+      report-to: {"group":"heroku-nel","endpoints":[{"url":"https://nel.heroku.com/reports?s=biLpQSgdG09o8BOTeGXBqzRFLMa0yVG68u%2FLpOgtGlA%3D\u0026sid=812dcc77-0bd0-43b1-a5f1-b25750382959\u0026ts=1798033651"}],"max_age":3600}
+      reporting-endpoints: heroku-nel="https://nel.heroku.com/reports?s=biLpQSgdG09o8BOTeGXBqzRFLMa0yVG68u%2FLpOgtGlA%3D&sid=812dcc77-0bd0-43b1-a5f1-b25750382959&ts=1798033651"
+      server: Heroku
+      vary: Accept,Authorization
+      via: 1.1 heroku-router
+      x-content-type-options: nosniff
+      x-frame-options: SAMEORIGIN
+      content-length: 851
+    }
+  
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: text
+      content: '''
+        {"@context":"\/api\/2\/contexts\/Location","@id":"\/api\/2\/locations","@type":"hydra:Collection","hydra:totalItems":5,"hydra:member":[{"@id":"\/api\/2\/locations\/1","@type":"Location","id":1,"name":"On loan","site":"\/api\/2\/sites\/1","isActive":true,"isAvailable":false},{"@id":"\/api\/2\/locations\/2","@type":"Location","id":2,"name":"In stock","site":"\/api\/2\/sites\/1","isActive":true,"isAvailable":true},{"@id":"\/api\/2\/locations\/3","@type":"Location","id":3,"name":"Repair","site":"\/api\/2\/sites\/1","isActive":true,"isAvailable":false},{"@id":"\/api\/2\/locations\/4","@type":"Location","id":4,"name":"In stock","site":"\/api\/2\/sites\/2","isActive":true,"isAvailable":false},{"@id":"\/api\/2\/locations\/5","@type":"Location","id":5,"name":"Hoskyn community Centre","site":"\/api\/2\/sites\/3","isActive":true,"isAvailable":true}]}
+      '''
+    }
+  }
+}
