@@ -40,7 +40,7 @@ Volunteer ──► Web app (Vite + React, Firebase Auth, Firebase Hosting)
 - **No Next.js.** Server rendering isn't needed and Firebase Hosting handles it awkwardly.
 - **TypeScript in the web app and in the functions**, so the ticket and device types are defined once.
 - **Two Firebase projects:** `repair-cafe-dev` (HubSpot sandbox) and `repair-cafe-prod` (live portal), set up as aliases in `.firebaserc`.
-- **A Library of Things loan system may follow.** It should get its own repo and Firebase projects. Keep HubSpot logic in `functions/src/hubspot.ts` behind plain functions so that module can be copied across.
+- **Library of Things items come in through their own form, not the Lend Engine API.** See [Library of Things repairs](#library-of-things-repairs-own-form-and-tab). An in-house loan system may replace Lend Engine later. It should get its own repo and Firebase projects. Keep HubSpot logic in `functions/src/hubspot.ts` behind plain functions so that module can be copied across. What we learned about the Lend Engine API is in `docs/lot_api/README.md`.
 
 ## Repo contents
 
@@ -93,6 +93,8 @@ The live portal already has a repair form that creates tickets. The new form kee
 | Job sheet printed | `repair_printed_at` (date and time) | none | **New** (sandbox 9 November 2026, via `api/hubspot/create-printed-property.bru`). Set by the app the first time the job sheet is printed. Reprints keep the first time. See [Check-in](#check-in-queue-number-and-optional-job-sheet). |
 | Restarters ids | `restarters_device_id`, `restarters_event_id` | returned `id`, `eventid` | **New** |
 | Sync status | `restarters_sync_status`, `restarters_sync_error` | none | **New** (sandbox 8 November 2026, via `api/hubspot/create-sync-properties.bru`). Set by the app. Options: Not synced, Synced, Error. |
+| LOT item | `repair_lot_item` (checkbox) | none | **New** (via `api/hubspot/create-lot-properties.bru`, not yet run on either portal). A hidden field on the LOT repair form, ticked by default. Puts the ticket on the LOT tab. Not editable in the app. See [Library of Things repairs](#library-of-things-repairs-own-form-and-tab). |
+| LOT item code | `lot_item_code` (text) | none | **New** (same request). The code printed on the item's label in Lend Engine, e.g. `86 [c3]`. Required on the LOT form. Editable in the app to fix a typo. Not sent to Restarters. |
 
 The new properties exist in the **sandbox only**. For go-live, run Bruno's "Create ticket properties (new)" against the live portal. Don't run the two "(sandbox)" requests on live, because the live portal already has those properties.
 
@@ -137,8 +139,8 @@ The app lists tickets in the Open stages and reads stage names and open/closed f
 Do these in order. Steps 1 to 5 are in HubSpot and Firebase, not code.
 
 1. **Live HubSpot key.** Create the service key in the live portal with ticket read/write, `crm.objects.contacts.read`, `crm.schemas.tickets.write` (to create the properties), `files` (for fixer attachments) and forms read. The sandbox key needs `files` added too.
-2. **Live properties.** Run the Bruno requests against live: `create-ticket-property-group`, `create-ticket-properties`, `create-sync-properties`, `create-fixer-properties`, `create-printed-property` and `create-checkin-properties`. Create `repair_item_fixer_attachments` in the `repair_cafe_info` group as a File property, as in the sandbox. Relabel the old properties as "Legacy: …".
-3. **Live pipeline.** Set up the stages to match the sandbox (New, In Progress, Needs follow-up, Repaired, Can't repair, Won't repair, No show), with Repaired, Can't repair, Won't repair and No show marked **Closed**. Point both booking forms (online and in-person) at it.
+2. **Live properties.** Run the Bruno requests against live: `create-ticket-property-group`, `create-ticket-properties`, `create-sync-properties`, `create-fixer-properties`, `create-printed-property`, `create-checkin-properties` and `create-lot-properties`. Create `repair_item_fixer_attachments` in the `repair_cafe_info` group as a File property, as in the sandbox. Relabel the old properties as "Legacy: …".
+3. **Live pipeline.** Set up the stages to match the sandbox (New, In Progress, Needs follow-up, Repaired, Can't repair, Won't repair, No show), with Repaired, Can't repair, Won't repair and No show marked **Closed**. Point both booking forms (online and in-person) and the LOT repair form at it.
 4. **Firebase prod project.** Upgrade `repair-cafe-prod` to Blaze with a budget alert. Give its default compute service account the Cloud Build role (see [Local development](#local-development), as for dev). Turn on Email/Password sign-in and add the user `repaircaferugby@gmail.com`.
 5. **Secrets:** `firebase functions:secrets:set HUBSPOT_TOKEN --project prod`, then the same for `RESTARTERS_TOKEN`. `QR_SIGNING_KEY` is created by `npm run deploy:prod` the first time.
 6. **Config.** Create `functions/.env.repair-cafe-prod` with `HUBSPOT_PIPELINE_ID`, `RESTARTERS_STAGE_STATUS` and `ALLOWED_EMAILS` using the live stage ids. Leave out `RESTARTERS_EVENT_ID` so items go on the real session, and keep `RESTARTERS_PRACTICE=false`. The live ids can be read with Bruno's pipeline request once the live key is in `api/.env`.
@@ -295,9 +297,9 @@ Moving a ticket out of a closed stage, or into No show, after it has synced leav
 
 If an item marked Needs follow-up is later repaired, the same device is updated to Fixed. It stays on the event it was first logged against.
 
-### Search: in the browser, across all three tabs
+### Search: in the browser, across all the tabs
 
-The search box sits above the tabs and filters all three as you type. It's instant and makes no extra calls to HubSpot, apart from loading completed tickets the first time you search or open Done. Each word must match the start of a word in the item name, the customer's first name or the fixer, or the short reference. Each tab shows its total in brackets, e.g. "Repairs (12)", and while searching how many match, e.g. "Repairs (3 of 12)", so you can see where an item is without switching. The category dropdown only lists categories that open or recently completed tickets use.
+The search box sits above the tabs and filters them all as you type. It's instant and makes no extra calls to HubSpot, apart from loading completed tickets the first time you search or open Done. Each word must match the start of a word in the item name, the customer's first name or the fixer, or the short reference. Each tab shows its total in brackets, e.g. "Repairs (12)", and while searching how many match, e.g. "Repairs (3 of 12)", so you can see where an item is without switching. The category dropdown only lists categories that open or recently completed tickets use.
 
 Searching the Done tab covers everything completed in the last 90 days (`GET /api/tickets/completed`, `COMPLETED_DAYS` in `functions/src/app.ts`). That's for fixing an outcome set by mistake or adding notes afterwards. Saving a completed ticket at a stage that syncs updates the same Restarters device, because the device id is stored on the ticket.
 
@@ -309,7 +311,7 @@ Printing was the slowest part of the front desk at the 21 November test, and the
 
 Printing a job sheet still works and also checks in. The Print button checks in first, so the number is on the sheet, then opens the print dialog. Ctrl/Cmd+P checks in when the dialog closes, so that sheet has no number. Cancelling the dialog still counts, because browsers don't say whether the page was actually printed. The first print also sets `repair_printed_at`. Tickets printed before check-in existed count as checked in.
 
-The list has three tabs:
+The list has four tabs:
 
 - **Check in**, for reception, in two groups:
   - **Today:** bookings not yet checked in for today or earlier, or with no date (in-person bookings), plus returning "More time needed" items booked for today or earlier. Anything still here at the end of the session is a no-show.
@@ -317,6 +319,7 @@ The list has three tabs:
 
   Each card has a tick box, **Check in**, and Print sheet. Tick several to use **Check in selected** or **Print selected** (one A4 page each). Returning items are labelled Returning. Checking one in gives it a new number, moves it to New with no fixer, and shows it on Repairs like a new arrival. "Worked on by" keeps the earlier fixers.
 - **Repairs**, for fixers. Everything else that's open, grouped by stage, with today's queue first in number order. Each card has a fixer dropdown ("Assign fixer" when there's none, "Unassigned" to clear one). If the device knows who's using it (**Logged in as** in the header), unassigned cards also have **Take it**, and **Only mine** shows just that fixer's items. Picking a name saves straight away. An item still at New moves to In Progress at the same time, and choosing Unassigned moves an In Progress item back to New. The assignment is added to "Worked on by" like any other.
+- **LOT**, for fixers with spare time. Every open Library of Things item, grouped by stage, with the same fixer dropdown, Take it and Only mine as Repairs. See [Library of Things repairs](#library-of-things-repairs-own-form-and-tab).
 - **Done**, for checking a session reached Restarters. One list under "Latest session, Sat 21 Nov (8 of 9 on Restarters)", with Repaired first, then a "Not repaired" heading with each other stage as a subheading in board order: Needs follow-up (outside the repair cafe), Can't repair, Won't repair, No show. Needs follow-up items marked "Professional help" or "Do it yourself" are here whatever their date, showing their next step, since the cafe has finished with them. The latest session is group 116's most recent Restarters event up to today, returned with the completed list. Anything completed on or after its date counts as part of it. If Restarters can't be reached, it falls back to the most recent day anything was completed. Sync errors from any day are included. Items whose sync failed stay in their stage group with a "Sync error" label and the reason. When there are any, the tab says "Done (9) · 3 errors", and a row at the top says "3 errors: these items haven't synced to Restarters" with a "Show only errors" checkbox. Searching covers everything completed in the last 90 days. Won't repair and No show don't sync, so they aren't counted.
 
 Search also finds an item by its queue number ("7" or "No.7").
@@ -348,6 +351,23 @@ The booking confirmation email doesn't include the reference. Suggested wording 
 ### Closing after the session: dated to the session
 
 Volunteers may run out of time and type up outcomes from the paper sheets a day or two later. When a ticket moves from an open stage to a closed one after the latest session's day, the app sets `closed_date` to that session's start time, after HubSpot sets its own. HubSpot's reports and the Done tab then show the item as completed at the session, not on the day it was typed up. A ticket closed on the day of the session keeps its real time, and editing an already-closed ticket doesn't change it. Restarters already gets this right, because the sync uses the latest event on or before the close date.
+
+Library of Things repairs follow the same rule, even though they're often done between sessions. Restarters needs an event to put each item on, and the latest session is the closest fit. The catch is that HubSpot's closed date for a LOT ticket is that session, not the day it was fixed, so don't read it as the repair date.
+
+### Library of Things repairs: own form and tab
+
+Library of Things (LOT) staff put broken items in the cupboard at Betts Hall for volunteers to fix whenever there's time. These come in through a separate HubSpot form, "Library of Things repair", built in the HubSpot UI like the booking forms. It's a copy of the in-person form, with these changes:
+
+- The email field is hidden and pre-filled with the shared Library of Things address, so every LOT ticket links to one contact.
+- `repair_lot_item` is a hidden field, ticked by default.
+- `lot_item_code` is required. It's the code on the item's label, e.g. `86 [c3]`, so a fixer can find the item in the cupboard.
+- There's no date field, and the 1st and 3rd Saturday script isn't used.
+
+In the app, LOT tickets have their own **LOT** tab and stay off Check in and Repairs at every stage (`splitTabs` in `web/src/lib/listTab.ts`). Without that, a LOT ticket with no date would look like a walk-in due at every session. LOT tickets need no check-in. Only mine and Take it work as they do on Repairs. Cards show "LOT 86 [c3]" and the date it was reported, and the job sheet prints the code.
+
+When a LOT ticket is closed, it's dated to the latest session (see above) and synced to Restarters like any other item. The saved summary then reminds the fixer to move the item back to stock in Lend Engine. That's done by hand, because the Lend Engine API is read-only.
+
+We looked at pulling items from the Lend Engine API instead (location "Repair" at Betts Hall). We dropped it for two reasons. The API can't move an item back to stock. It also doesn't return the item code that's printed on the label, so a ticket couldn't be matched to the item in the cupboard. Notes and saved responses are in `docs/lot_api/`.
 
 ### Needs follow-up: reopen the same ticket, don't rebook
 

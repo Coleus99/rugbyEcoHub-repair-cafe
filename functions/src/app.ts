@@ -67,6 +67,8 @@ export const READ_PROPERTIES = [
   "restarters_event_id",
   "restarters_sync_status",
   "restarters_sync_error",
+  "repair_lot_item",
+  "lot_item_code",
 ];
 
 // Properties volunteers can change. Restarters ids are set by the sync only.
@@ -88,6 +90,7 @@ export const EDITABLE_PROPERTIES = [
   "repair_fixer",
   // Set when rebooking a Needs follow-up item for a later session.
   "requested_repair_date",
+  "lot_item_code",
 ];
 
 // Dropdowns in the edit form.

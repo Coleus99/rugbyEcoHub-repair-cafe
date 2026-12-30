@@ -1,0 +1,52 @@
+meta {
+  name: Create lot properties
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{hubspotBase}}/crm/properties/2026-09/tickets/batch/create
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "inputs": [
+      {
+        "name": "repair_lot_item",
+        "label": "Repair LOT Item",
+        "type": "bool",
+        "fieldType": "booleancheckbox",
+        "options": [
+          {
+            "label": "Yes",
+            "value": "true",
+            "displayOrder": 0,
+            "hidden": false
+          },
+          {
+            "label": "No",
+            "value": "false",
+            "displayOrder": 1,
+            "hidden": false
+          }
+        ],
+        "groupName": "repair_cafe_info",
+        "description": "Indicates that this repair item came from the library of things"
+      },      
+      {
+        "name": "lot_item_code",
+        "label": "LOT Item Code",
+        "type": "string",
+        "fieldType": "text",
+        "groupName": "repair_cafe_info",
+        "description": "The code of LOT item as per lend engine, used when passing LOT items to repair cafe"
+      }
+    ]
+  }
+}
+
+docs {
+  Run once per portal (not yet run on the sandbox or live).
+}

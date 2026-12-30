@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { checkIn, fixersOf, getCompletedTickets, getMeta, getTickets, META_EVENT, updateTicket, type Meta, type Session, type Stage, type Ticket } from "../lib/api";
 import { doneView, todayFor } from "../lib/done";
 import { formatDate } from "../lib/format";
-import { assignChanges, awaitingCheckIn, byQueue, isFollowUp, isPrinted, isReturning, printGroups, queueLabel, defaultTab, rememberedTab, rememberTab, todaysNumber, type ListTab } from "../lib/listTab";
+import { assignChanges, byQueue, isLot, isPrinted, isReturning, queueLabel, defaultTab, rememberedTab, rememberTab, splitTabs, todaysNumber, type ListTab } from "../lib/listTab";
 import { useMe } from "../lib/deviceFixer";
 import FixerOptions from "./FixerOptions";
 import { categoriesInUse, matchesSearch, shortRef } from "../lib/search";
@@ -25,7 +25,7 @@ const rememberedMine = () => {
   }
 };
 
-// Repair tickets in three tabs:
+// Repair tickets in four tabs:
 // - Check in, for reception: bookings that haven't been checked in, so
 //   people who haven't arrived yet. Check in gives them today's next queue
 //   number for the whiteboard. Printing a job sheet is optional and checks
@@ -33,12 +33,14 @@ const rememberedMine = () => {
 // - Repairs, for fixers: everything checked in, grouped by stage in board
 //   order, today's queue in number order. Fixers can show only their own
 //   items, or take an unassigned one.
+// - LOT, for fixers: Library of Things items waiting in the cupboard, to
+//   fix whenever there's time. No check-in or session date.
 // - Done: the latest session's completed items, plus sync errors and
 //   finished-with follow-ups (Professional help, Do it yourself) from any
 //   day, and whether each reached Restarters.
 //   Searching it covers the last 90 days, to fix a wrong outcome or add
 //   notes afterwards.
-// The search box above the tabs searches all three. Each tab shows its
+// The search box above the tabs searches them all. Each tab shows its
 // number of results, so you can see where an item is without switching.
 export default function TicketList() {
   const [state, setState] = useState<State>({});
@@ -120,16 +122,10 @@ export default function TicketList() {
     rememberTab(next, me);
   };
 
-  const firstStage = meta?.stages[0]?.id;
   const open = tickets ?? [];
-  // Needs follow-up items are finished with for now, so they're on Done.
-  const groups = printGroups(open, meta?.stages ?? [], today);
+  const { groups, ...tabs } = splitTabs(open, meta?.stages ?? [], today);
   const tabTickets = {
-    toPrint: [...groups.today, ...groups.upcoming],
-    // Needs follow-up items aren't being worked on: returning ones wait on
-    // To print, the rest (Professional help, Do it yourself) are on Done.
-    repairs: open.filter((t) => !awaitingCheckIn(t, firstStage) && !isFollowUp(t, meta?.stages ?? [])),
-    finishedFollowUps: open.filter((t) => isFollowUp(t, meta?.stages ?? []) && !isReturning(t, meta?.stages ?? [])),
+    ...tabs,
     done: completed.tickets ?? [],
   };
 
@@ -153,10 +149,16 @@ export default function TicketList() {
       }
       return next;
     });
-  const allRepairs = matches(tabTickets.repairs);
-  const mine = allRepairs.filter((t) => me && t.properties.repair_fixer === me);
+
   const showMine = onlyMine && !!me;
-  const repairs = showMine ? mine : allRepairs;
+  const isMine = (t: Ticket) => !!me && t.properties.repair_fixer === me;
+  const pick = (list: Ticket[]) => {
+    const all = matches(list);
+    const mine = all.filter(isMine);
+    return { all, mine, shown: showMine ? mine : all };
+  };
+  const repairs = pick(tabTickets.repairs);
+  const lotRepairs = pick(tabTickets.lot);
   const chooseMine = (on: boolean) => {
     setOnlyMine(on);
     try {
@@ -230,7 +232,8 @@ export default function TicketList() {
 
       <div className="tabs" role="tablist" aria-label="Which repairs">
         <TabButton current={tab} value="toPrint" onSelect={chooseTab} label="Host check in" total={tickets && tabTickets.toPrint.length} matches={filtering ? toPrint.length : undefined} />
-        <TabButton current={tab} value="repairs" onSelect={chooseTab} label="Repairs" total={tickets && tabTickets.repairs.length} matches={filtering || showMine ? repairs.length : undefined} />
+        <TabButton current={tab} value="repairs" onSelect={chooseTab} label="Repairs" total={tickets && tabTickets.repairs.length} matches={filtering || showMine ? repairs.shown.length : undefined} />
+        <TabButton current={tab} value="lot" onSelect={chooseTab} label="LOT" total={tickets && tabTickets.lot.length} matches={filtering || showMine ? lotRepairs.shown.length : undefined} />
         <TabButton current={tab} value="done" onSelect={chooseTab} label="Done" total={doneTotal} matches={filtering && done && completed.tickets ? done.items.length : undefined} alert={failedSyncs ? `${failedSyncs} ${failedSyncs === 1 ? "error" : "errors"}` : undefined} />
       </div>
 
@@ -296,17 +299,31 @@ export default function TicketList() {
         </div>
       )}
 
+      {meta && tickets && tab === "lot" && (
+        <div role="tabpanel" aria-label="LOT">
+          <div className="mine-row">
+            <label className="checkbox">
+              <input type="checkbox" checked={showMine} disabled={!me} onChange={(e) => chooseMine(e.target.checked)} />
+              Only mine{me && ` (${lotRepairs.mine.length})`}
+            </label>
+            {!me && <span className="muted">Choose your name at the top to see your items and take new ones.</span>}
+          </div>
+          {lotRepairs.shown.length === 0 && <p>{showMine ? "Nothing assigned to you. Untick Only mine to take an item." : filtering ? "No library items match." : "No Library of Things items waiting for repair."}</p>}
+          <StageGroups stages={meta.stages.filter((s) => s.open)} tickets={lotRepairs.shown} meta={meta} onAssign={replaceTicket} today={today} me={me} />
+        </div>
+      )}
+
       {meta && tickets && tab === "repairs" && (
         <div role="tabpanel" aria-label="Repairs">
           <div className="mine-row">
             <label className="checkbox">
               <input type="checkbox" checked={showMine} disabled={!me} onChange={(e) => chooseMine(e.target.checked)} />
-              Only mine{me && ` (${mine.length})`}
+              Only mine{me && ` (${repairs.mine.length})`}
             </label>
             {!me && <span className="muted">Choose your name at the top to see your items and take new ones.</span>}
           </div>
-          {repairs.length === 0 && <p>{showMine ? "Nothing assigned to you. Untick Only mine to take an item." : filtering ? "No checked-in repairs match." : "No repairs checked in yet. People checked in on the Host check in tab show up here."}</p>}
-          <StageGroups stages={meta.stages.filter((s) => s.open)} tickets={repairs} meta={meta} onAssign={replaceTicket} today={today} me={me} />
+          {repairs.shown.length === 0 && <p>{showMine ? "Nothing assigned to you. Untick Only mine to take an item." : filtering ? "No checked-in repairs match." : "No repairs checked in yet. People checked in on the Host check in tab show up here."}</p>}
+          <StageGroups stages={meta.stages.filter((s) => s.open)} tickets={repairs.shown} meta={meta} onAssign={replaceTicket} today={today} me={me} />
         </div>
       )}
 
@@ -463,7 +480,7 @@ function TicketCard({ ticket, meta, done, onAssign, selected, onSelect, today, c
   // Completed tickets show when they were completed rather than booked.
   // Returning items show the session they're due back at, or TBC.
   const returning = isReturning(ticket, meta.stages);
-  const when = p.closed_date ? `Completed ${formatDate(p.closed_date)}` : returning ? `Back on ${p.requested_repair_date ? formatDate(p.requested_repair_date) : "TBC"}` : bookingLabel(p);
+  const when = p.closed_date ? `Completed ${formatDate(p.closed_date)}` : returning ? `Back on ${p.requested_repair_date ? formatDate(p.requested_repair_date) : "TBC"}` : isLot(ticket) ? `Reported ${formatDate(p.createdate ?? null)}` : bookingLabel(p);
   // Needs follow-up items also say what's next, e.g. "Professional help".
   const nextStep = p.closed_date === null && labelFor(meta.options.repair_next_steps, p.repair_next_steps);
   const details = [ticket.firstName, category, !onAssign && p.repair_fixer && `Fixer ${p.repair_fixer}`, nextStep && `Next: ${nextStep}`, when].filter(Boolean);
@@ -489,6 +506,7 @@ function TicketCard({ ticket, meta, done, onAssign, selected, onSelect, today, c
         {makeModel && <span> · {makeModel}</span>}
         {p.restarters_sync_status === "Error" && <span className="badge error"> Sync error</span>}
         {returning && <span className="badge"> Returning</span>}
+        {isLot(ticket) && <span className="badge"> LOT {p.lot_item_code || "(no code)"}</span>}
         <div className="muted">{details.join(" · ")}</div>
         {done && p.restarters_sync_status === "Error" && <div className="error">{p.restarters_sync_error}</div>}
         {!done && p.content && <div className="issue">{p.content}</div>}

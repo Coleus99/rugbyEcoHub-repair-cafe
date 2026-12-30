@@ -2,21 +2,26 @@ import type { Stage, Ticket } from "./api";
 import { comesBack } from "./ticketForm";
 import { ukDay } from "./done";
 
-// The list has three tabs. Reception works from "Check in" (stored as
+// The list has four tabs. Reception works from "Check in" (stored as
 // "toPrint"): people who have booked but haven't arrived and been checked
-// in yet. Fixers work from "Repairs": everything that's been checked in.
+// in yet. Fixers work from "Repairs": everything that's been checked in, or 
+// "LOT" for the backlog of items to repair when they have time.
 // "Done" is for checking a session's items reached Restarters.
 // The list opens on Check in for a host (from Restarters) and Repairs for
 // everyone else. A tab picked by hand is kept for the rest of the visit
 // (this browser tab only), so going into a ticket and back stays put.
-export type ListTab = "toPrint" | "repairs" | "done";
-const TABS: ListTab[] = ["toPrint", "repairs", "done"];
+export type ListTab = "toPrint" | "repairs" | "lot" | "done";
+const TABS: ListTab[] = ["toPrint", "repairs", "lot", "done"];
 
 const KEY = "repairCafe.listTab";
 
 export const defaultTab = (host: boolean): ListTab => (host ? "toPrint" : "repairs");
 
 export const isPrinted = (ticket: Ticket) => !!ticket.properties.repair_printed_at;
+
+// Library of Things items, booked on the LOT form. They wait in the
+// cupboard with no session date and have their own tab.
+export const isLot = (ticket: Ticket) => ticket.properties.repair_lot_item === "true";
 
 // Checked in with the Check in button, or (before that existed) by printing
 // the job sheet.
@@ -109,5 +114,24 @@ export function printGroups(open: Ticket[], stages: Stage[], today: string) {
       ...[...awaiting, ...booked].filter((t) => !due(t)).sort((a, b) => (a.properties.requested_repair_date ?? "").localeCompare(b.properties.requested_repair_date ?? "")),
       ...tbc,
     ],
+  };
+}
+
+// Open tickets split into the list's tabs. LOT tickets only go on the LOT
+// tab, whatever their stage: they have no date, so on Check in they'd show
+// as due at every session. Needs follow-up items aren't being worked on:
+// returning ones wait on Check in, the rest (Professional help, Do it
+// yourself) are on Done.
+export function splitTabs(open: Ticket[], stages: Stage[], today: string) {
+  const first = stages[0]?.id;
+  const lot = open.filter(isLot);
+  const visits = open.filter((t) => !isLot(t));
+  const groups = printGroups(visits, stages, today);
+  return {
+    groups,
+    toPrint: [...groups.today, ...groups.upcoming],
+    lot,
+    repairs: visits.filter((t) => !awaitingCheckIn(t, first) && !isFollowUp(t, stages)),
+    finishedFollowUps: visits.filter((t) => isFollowUp(t, stages) && !isReturning(t, stages)),
   };
 }

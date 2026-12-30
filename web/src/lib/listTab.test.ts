@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { assignChanges, awaitingCheckIn, byQueue, isPrinted, printGroups, queueLabel, todaysNumber } from "./listTab";
+import type { Ticket } from "./api";
+import { assignChanges, awaitingCheckIn, byQueue, isLot, isPrinted, printGroups, queueLabel, splitTabs, todaysNumber } from "./listTab";
 
 const ticket = (repair_printed_at: string | null, hs_pipeline_stage = "1") => ({
   id: "1",
@@ -78,6 +79,58 @@ describe("printGroups", () => {
     const groups = printGroups(tickets, stages, today);
     expect(ids(groups.today)).toEqual(["walk-in", "today", "missed", "back-today"]);
     expect(ids(groups.upcoming)).toEqual(["soon", "back-later", "later", "back-unbooked"]);
+  });
+});
+
+describe("isLot", () => {
+  const lot = (repair_lot_item?: string | null): Ticket => ({ id: "1", firstName: null, properties: repair_lot_item === undefined ? {} : { repair_lot_item } });
+
+  it("is true only when the LOT form ticked the box", () => {
+    expect(isLot(lot("true"))).toBe(true);
+    expect(isLot(lot("false"))).toBe(false);
+    expect(isLot(lot(null))).toBe(false);
+    expect(isLot(lot())).toBe(false);
+  });
+});
+
+describe("splitTabs", () => {
+  const stages = [
+    { id: "1", label: "New", open: true, restartersStatus: null },
+    { id: "2", label: "In Progress", open: true, restartersStatus: null },
+    { id: "6", label: "Needs follow-up", open: true, restartersStatus: "Repairable" },
+  ];
+  const t = (id: string, stage: string, extra: Record<string, string | null> = {}) => ({
+    id,
+    firstName: null,
+    properties: { hs_pipeline_stage: stage, requested_repair_date: null, repair_printed_at: null, ...extra },
+  });
+  const ids = (list: { id: string }[]) => list.map((x) => x.id);
+  const LOT = { repair_lot_item: "true" };
+  const tickets = [
+    t("walk-in", "1"),
+    t("working", "2", { repair_checked_in_at: "2026-11-21T10:05:00Z" }),
+    t("back", "6", { repair_next_steps: "More time needed" }),
+    t("pro-help", "6", { repair_next_steps: "Professional help" }),
+    t("lot-new", "1", LOT),
+    t("lot-working", "2", LOT),
+    t("lot-back", "6", { ...LOT, repair_next_steps: "More time needed" }),
+    t("lot-pro-help", "6", { ...LOT, repair_next_steps: "Professional help" }),
+  ];
+  const tabs = splitTabs(tickets, stages, "2026-11-21");
+
+  it("puts every open LOT ticket on the LOT tab, whatever its stage", () => {
+    expect(ids(tabs.lot)).toEqual(["lot-new", "lot-working", "lot-back", "lot-pro-help"]);
+  });
+
+  it("keeps LOT tickets off Check in, Repairs and the follow-ups on Done", () => {
+    expect(ids(tabs.toPrint)).toEqual(["walk-in", "back"]);
+    expect(ids(tabs.repairs)).toEqual(["working"]);
+    expect(ids(tabs.finishedFollowUps)).toEqual(["pro-help"]);
+  });
+
+  it("splits other tickets as printGroups does", () => {
+    const visits = tickets.filter((x) => !isLot(x));
+    expect(tabs.groups).toEqual(printGroups(visits, stages, "2026-11-21"));
   });
 });
 

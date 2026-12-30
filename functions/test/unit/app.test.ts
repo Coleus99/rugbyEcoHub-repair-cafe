@@ -635,6 +635,17 @@ describe("closing after the session", () => {
     expect(hubspot.updateTicket).toHaveBeenCalledTimes(1);
   });
 
+  // Library of Things repairs are done between sessions, but still go on
+  // the latest session so Restarters has an event to put them on.
+  it("dates a LOT repair done between sessions to the last one", async () => {
+    hubspot.getTicket.mockResolvedValue(
+      ticket(TICKET.id, {hs_pipeline_stage: "1", repair_lot_item: "true"}),
+    );
+    await close("2026-11-25T14:00:00Z");
+    expect(hubspot.updateTicket).toHaveBeenLastCalledWith(TICKET.id,
+      {closed_date: "2026-11-21T10:00:00Z"});
+  });
+
   it("doesn't re-date a ticket that was already closed", async () => {
     hubspot.getTicket.mockResolvedValue(
       ticket(TICKET.id, {hs_pipeline_stage: "6385079534"}),
